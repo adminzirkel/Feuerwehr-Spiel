@@ -35,6 +35,7 @@ Zum Starten die Datei im Browser öffnen.
   - Kommt einmal automatisch nach `PAUSE_AFTER` = 3 Runden: auf dem Endbildschirm heißt der Knopf dann "Zur Pause"
   - Jederzeit über den Knopf "Pause" im Menü (neben den Kindern). Danach kommt keine automatische Pause mehr. "Nochmal spielen" im Finale setzt das zurück
 - Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht
+- Vollbild: "Los geht's!" schaltet es ein (`goFS`). Der Knopf "Vollbild" unten rechts erscheint nur, wenn das Gerät Vollbild kann und man gerade nicht drin ist, nie beim Spielen selbst (`fsBtn`). Klappt in Chrome (Android, Computer), auf dem iPad und in der claude.ai-Ansicht. iPhone-Safari erlaubt Webseiten kein Vollbild, dort bleibt der Knopf weg
 - Jede richtige Antwort löscht eine Flamme
 - `ART`: alle Zeichnungen als SVG, der Filter `#crayon` erzeugt den Buntstift-Look
   - `ART.puppy` ist ein eigener Dalmatiner mit rotem Feuerwehrhelm, braunen Augen und blauem Halstuch (bewusst keine PawPatrol-Figur)
@@ -54,7 +55,7 @@ Zum Starten die Datei im Browser öffnen.
 - Ohne Scrollen nutzbar, vor allem im Querformat
 
 ## Getestet
-In Chromium bei 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, keine Skriptfehler, kein Scrollen.
+In Chromium bei 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
 Alle Töne offline gerendert: kein Übersteuern, Lautstärken aufeinander abgestimmt.
 Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen, Vorlesen.
 

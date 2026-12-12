@@ -225,6 +225,12 @@ svg{display:block}
   <div class="finBtns"><button class="big" id="song">&#9834; Lied nochmal</button><button class="big" id="restart">Nochmal spielen</button></div>
 </section>
 
+<style>
+#fs{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:.35em;font-size:clamp(15px,3.2vmin,22px);padding:.15em .8em;min-height:44px}
+#fs svg{width:1.1em;height:1.1em}
+</style>
+<button id="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vollbild</span></button>
+
 <script>
 const INK='#3b2f2a';
 const g=s=>`<g filter="url(#crayon)" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
@@ -410,7 +416,17 @@ let chooser=0,first=0,round=[],idx=0,cat='',solved=false,spoken=''; // chooser s
 const kidIdx=()=>(first+idx)%KIDS.length;
 const done=new Set();
 
-function show(id){['start','who','menu','play','end','pause','final'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);awake()}
+let screen='start';
+function show(id){screen=id;['start','who','menu','play','end','pause','final'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);awake();fsBtn()}
+
+// Vollbild: startet mit "Los geht's", der Knopf erscheint nur, wenn das Gerät es kann und man gerade nicht im Vollbild ist
+// (iPhone-Safari erlaubt Webseiten kein Vollbild, dann bleibt der Knopf weg)
+const root=document.documentElement;
+const canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFS(){if(!canFS||isFS())return;try{const pr=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
+function fsBtn(){$('fs').hidden=!canFS||isFS()||screen==='play'}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsBtn));
 
 // Bildschirm nicht ausgehen lassen, solange das Quiz offen ist
 let lock=null;
@@ -618,7 +634,9 @@ function answer(b,ok,kid,it){
 }
 
 document.querySelectorAll('[data-art]').forEach(e=>e.innerHTML=svg(ART[e.dataset.art](),'0 0 200 220'));
-$('go').onclick=()=>{SND.siren();const i=LOOK.findIndex(l=>!l);i<0?menu():who(i)};
+$('fs').onclick=()=>{SND.pop();goFS()};
+fsBtn();
+$('go').onclick=()=>{goFS();SND.siren();const i=LOOK.findIndex(l=>!l);i<0?menu():who(i)};
 $('syms').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){cur.sym=b.dataset.s;SND.pop();renderWho()}};
 $('cols').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){cur.col=b.dataset.c;SND.pop();renderWho()}};
 $('whoNext').onclick=()=>{LOOK[wk]={...cur};SND.chime();if(!whoOnly&&wk<KIDS.length-1)who(wk+1);else menu()};
