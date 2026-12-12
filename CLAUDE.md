@@ -28,10 +28,11 @@ Zum Starten die Datei im Browser öffnen.
   - `count`: "Wie viele?" 2 bis 8 Flammen, Helme oder Wassertropfen (`COUNT`), ab 5 in zwei Reihen, die falschen Zahlen liegen nah dran
   - `move`: Feuerwehr-Training (7 Aufgaben zum Mitmachen, `MOVE`). Ein Kind macht vor, alle machen mit, nur ein Knopf "Geschafft!"
   - `pups`: Welpen-Fragen zu PawPatrol (11 Fragen)
-  - Bei den drei Bilder-Spielen tippt man direkt ins Bild (`.hit`, `data-hit="1"` ist richtig, gefunden gibt einen grünen Kreis). Jedes Bild wird neu zusammengesetzt, das Haus ist dabei schmaler (`wide`)
-  - `wim`: Wimmelbild (`WIM`, 31 Dinge mit Frage "Wo ist …?"). Ein Bild pro Runde (`wimScene`, quer 7×2, hochkant 4×4), daraus 6 Fragen, Gefundenes bleibt markiert
-  - `maze`: Welcher Weg? (`MAZE`, `mazePic`): drei Schläuche kreuzen sich, man tippt die rote, blaue oder gelbe Spritze am Anfang an, der richtige Schlauch wird blau
-  - `diff`: Was ist anders? (`diffPic`): zwei Bilder mit 6 Feuerwehr-Figuren aus `SYMS`, im zweiten fehlt eine, hat eine andere Farbe oder ist ausgetauscht. Jedes Bild ist ein eigenes SVG, damit der Buntstift-Filter in beiden gleich aussieht
+  - Die drei Bilder-Spiele sind Teamspiele (`team: true`): Statt eines Kindes steht "Alle zusammen!" mit allen drei Bildern da, das Lob heißt "Super, ihr drei!"
+  - Dort tippt man direkt ins Bild (`.hit`, `data-hit="1"` ist richtig, gefunden gibt einen grünen Kreis). Liegen Dinge übereinander, zählt das gesuchte (`elementsFromPoint`). Das Haus ist dabei schmaler (`wide`)
+  - `wim`: Wimmelbild, ein Feuerwehreinsatz im Dorf (`TOWN`, `townBg`, `wimPic`, Vorbild war ein echtes Wimmelbuch, aber nur der Stil, nichts abgezeichnet): brennendes Haus mit Drehleiter und Katze auf dem Dach, Feuerwache, Schlauchtrupp, Krankenwagen, Polizist hält die Autos für Hühner an, Bauernhof, Teich mit Angler, Zuschauer hinter Absperrband, Picknick, Spielplatz, überall Hühner zum Ablenken. 26 Dinge mit Frage "Wo ist …?", jedes gibt es nur einmal. Pro Runde 6 davon, Gefundenes bleibt markiert. Figuren mit `fig()`, eigene kleine Zeichnungen in `OWN`
+  - `maze`: Welcher Weg? (`mazePic`): Von der Feuerwache mit drei farbigen Toren führen drei lange, verschlungene Straßen zu drei Häusern, eines brennt. Man tippt das richtige Tor an, das Feuerwehrauto fährt hin (`drive`) und löscht
+  - `diff`: Fehlerbild (`FB`, `fbState`, `fbPic`): zwei große Bilder mit einem Feuerwehrauto, im zweiten fehlen 6 Dinge oder haben eine andere Farbe. Man tippt in eines der beiden Bilder, jeder Fund löscht eine Flamme, ohne "Weiter" dazwischen. Jedes Bild ist ein eigenes SVG, damit der Buntstift-Filter in beiden gleich aussieht
 - Pro Runde 6 zufällige Fragen, so viele wie das Haus Fenster hat (`WINDOWS`). Bei 3 Kindern ist so jedes genau zweimal dran. Jede Kategorie braucht mindestens 6 Einträge.
 - Knöpfe zum Gedrückthalten (0,9 s, `holdBtn`, sonst erscheint "Gedrückt halten"):
   - "Zurück": Runde abbrechen, zählt nicht, dasselbe Kind sucht nochmal aus
@@ -68,7 +69,7 @@ Zum Starten die Datei im Browser öffnen.
 - Ohne Scrollen nutzbar, vor allem im Querformat
 
 ## Getestet
-In Chromium bei 891×412 und 891×356 (Galaxy S24 Ultra quer, mit und ohne Browserleiste), 412×891 (hochkant), 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle acht Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an, bei den Bilder-Spielen erst falsch, dann richtig getippt), Spielstand nach Neuladen, "Neu anfangen", Spielstand vom Vortag wird ignoriert, "Runde beenden" und "Finale" kurz und lang gedrückt, Querformat-Sperre wird angefragt, "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
+In Chromium bei 891×412 und 891×356 (Galaxy S24 Ultra quer, mit und ohne Browserleiste), 412×891 (hochkant), 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle acht Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an, bei den Bilder-Spielen erst falsch, dann richtig getippt), jedes Ding im Wimmelbild einzeln angetippt, Spielstand nach Neuladen, "Neu anfangen", Spielstand vom Vortag wird ignoriert, "Runde beenden" und "Finale" kurz und lang gedrückt, Querformat-Sperre wird angefragt, "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
 Alle Töne offline gerendert: kein Übersteuern, Lautstärken aufeinander abgestimmt.
 Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen.
 
