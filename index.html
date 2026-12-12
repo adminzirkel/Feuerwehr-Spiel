@@ -111,7 +111,6 @@ svg{display:block}
 #back{position:relative;overflow:hidden;touch-action:none}
 #back::after{content:'';position:absolute;inset:0;background:rgba(217,57,43,.3);transform:scaleX(0);transform-origin:left}
 #back.hold::after{transform:scaleX(1);transition:transform .9s linear}
-@media (max-width:480px){#sound span{display:none}}
 .stage{flex:1;min-height:0;width:100%;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;gap:1vmin}
 .house{height:22vh;aspect-ratio:200/220}
 .house{position:relative}
@@ -157,7 +156,7 @@ svg{display:block}
   <div class="bar">
     <button id="back">Zurück</button>
     <div class="turn" id="turn"></div>
-    <div class="tools"><button id="read">Vorlesen</button><button id="sound" aria-pressed="true"></button></div>
+    <div class="tools"><button id="sound" aria-pressed="true"></button></div>
   </div>
   <div class="stage">
     <div class="house"><div id="house"></div><div class="hb" id="hb"></div></div>
@@ -425,7 +424,7 @@ const KIDS=['Emil','Julius','Marten'];
 const LOOK=KIDS.map(()=>null); // je Kind {sym,col}, wird am Anfang ausgesucht
 const $=id=>document.getElementById(id);
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-let chooser=0,first=0,round=[],idx=0,cat='',solved=false,spoken=''; // chooser sucht die nächste Kategorie aus und ist zuerst dran
+let chooser=0,first=0,round=[],idx=0,cat='',solved=false; // chooser sucht die nächste Kategorie aus und ist zuerst dran
 const kidIdx=()=>(first+idx)%KIDS.length;
 const done=new Set();
 
@@ -519,10 +518,6 @@ const REWARDS=['siren','bell','siren','chime'];
 let song=null;
 function stopSong(){if(song&&ac){song.gain.setTargetAtTime(0,ac.currentTime,.05);song=null}}
 
-let voice=null;
-function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));voice=v.find(x=>x.lang==='de-DE'&&x.localService)||v.find(x=>x.lang==='de-DE')||v[0]||null}
-function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
-function speak(){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken);u.lang='de-DE';if(voice)u.voice=voice;u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}
 const SPK='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>';
 function soundBtn(){const b=$('sound');b.setAttribute('aria-pressed',soundOn);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path d="${soundOn?'M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12':'M16 9l5 6M21 9l-5 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span> Ton ${soundOn?'an':'aus'}</span>`;b.setAttribute('aria-label',soundOn?'Ton an':'Ton aus')}
 
@@ -579,7 +574,7 @@ const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const houses=n=>`${n} von ${Object.keys(SETS).length} Häusern ${n===1?'ist':'sind'} schon gelöscht.`;
 function progress(el,fresh){el.innerHTML=Object.entries(SETS).map(([k,v])=>`<span class="step ${done.has(k)?'ok':''} ${k===fresh?'new':''}">${svg(ART[v.icon]())}${done.has(k)?TICK:''}</span>`).join('')}
 function pause(){
- paused=true;stopSong();hush();
+ paused=true;stopSong();
  const n=done.size;
  $('pauseT').textContent=n?`Zeit für Kuchen! ${houses(n)}`:'Zeit für Kuchen!';
  progress($('progress'));
@@ -599,7 +594,7 @@ function finale(){
 }
 
 function menu(){
- stopSong();hush();
+ stopSong();
  $('team').innerHTML=team();
  $('menuT').innerHTML=`<span class="tb">${look(LOOK[chooser])}</span><span>${KIDS[chooser]} sucht aus!</span>`;
  $('cats').innerHTML=Object.entries(SETS).map(([k,v])=>`<button class="cat ${done.has(k)?'done':''}" data-k="${k}">${svg(ART[v.icon]())}<span>${v.name}</span>${done.has(k)?TICK:''}</button>`).join('');
@@ -612,7 +607,7 @@ function start(k){
 }
 
 function ask(){
- hush();const it=round[idx],ki=kidIdx(),kid=KIDS[ki];solved=false;
+ const it=round[idx],ki=kidIdx(),kid=KIDS[ki];solved=false;
  const q=it.n?`Wie viele ${COUNT[it.k][0]} siehst du?`:it.q;
  const me=look(LOOK[ki]);$('turn').innerHTML=`<span class="tb">${me}</span><span>${kid} ${it.move?'macht vor':'ist dran'}!</span>`;$('hb').innerHTML=me;
  $('q').textContent=q;
@@ -622,20 +617,17 @@ function ask(){
  if(it.opts){
   pic.hidden=true;box.className='answers pick';
   opts=shuffle(it.opts.map(([a,label],i)=>({art:a,label,ok:i===0})));
-  spoken=`${kid}! ${q} ${opts.slice(0,-1).map(o=>o.label).join(', ')} oder ${opts[opts.length-1].label}?`;
  }else if(it.n){
   pic.className='pic many';pic.innerHTML=countPic(it.n,it.k);box.className='answers nums';
   const near=shuffle([-2,-1,1,2].map(d=>it.n+d).filter(n=>n>=1&&n<=9)).slice(0,2);
   opts=[it.n,...near].sort((a,b)=>a-b).map(n=>({label:n,dots:n,ok:n===it.n}));
-  it.why=`${it.n}! Gut gezählt.`;spoken=`${kid}! ${q}`;
+  it.why=`${it.n}! Gut gezählt.`;
  }else if(it.move){
   pic.innerHTML=svg(ART[it.pic]());box.className='answers tf';
   opts=[{art:'up',label:'Geschafft!',ok:true}];
-  spoken=`${kid} macht vor, alle machen mit! ${q}`;
  }else{
   pic.innerHTML=svg(ART[it.pic]());box.className='answers tf';
   opts=[{art:'up',label:'Richtig',ok:it.a===true},{art:'down',label:'Falsch',ok:it.a===false}];
-  spoken=`${kid}! ${q} Richtig oder falsch?`;
  }
  opts.forEach(o=>{
   const b=document.createElement('button');b.className='ans';
@@ -679,7 +671,6 @@ $('cake').innerHTML=cakeSvg(true);$('pauseIcon').innerHTML=cakeSvg(false);
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b){SND.pop();start(b.dataset.k)}};
 $('sound').onclick=()=>{soundOn=!soundOn;soundBtn();SND.pop()};
 soundBtn();
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;$('read').onclick=speak}else $('read').hidden=true;
 
 // Spielstand behalten, wenn die Seite neu geladen wird (claude.ai)
 window.claude?.hot?.snapshot?.(()=>({chooser,paused,done:[...done],look:LOOK}));

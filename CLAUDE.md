@@ -46,7 +46,7 @@ Zum Starten die Datei im Browser öffnen.
   - falsch: freundliches "Boing" (kein Fehlerton)
   - Rundenende: Fanfare und Applaus, Start: Martinshorn, Knöpfe: kurzes "Plopp"
   - Kompressor am Ausgang, damit nichts übersteuert. Auf dem iPhone `navigator.audioSession.type='playback'`, damit der Ton auch bei Stummschalter läuft
-- Knopf "Vorlesen" über `speechSynthesis` mit deutscher Stimme, liest Frage und Antwortmöglichkeiten (wird ausgeblendet, wenn das Gerät das nicht kann). Bei der nächsten Frage, im Menü und in der Pause hört es auf
+- Kein Vorlesen durch das Gerät: Die Computerstimme klang zu künstlich, der Erwachsene liest selbst vor
 - Die Namen stehen auch fest im HTML (Überschrift, Start-, End- und Finalbildschirm, dort auch das Alter), nicht nur in `KIDS`
 
 ## Regeln, die bleiben sollen
@@ -59,7 +59,7 @@ Zum Starten die Datei im Browser öffnen.
 ## Getestet
 In Chromium bei 891×412 und 891×356 (Galaxy S24 Ultra quer, mit und ohne Browserleiste), 412×891 (hochkant), 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
 Alle Töne offline gerendert: kein Übersteuern, Lautstärken aufeinander abgestimmt.
-Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen, Vorlesen.
+Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen.
 
 ## Schrift
 "Patrick Hand" (SIL Open Font License 1.1) ist als woff2 in die Datei eingebettet (nur Latin, inklusive Umlaute). Das Quiz braucht kein Internet.
