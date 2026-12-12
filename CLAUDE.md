@@ -30,8 +30,10 @@ Zum Starten die Datei im Browser öffnen.
   - `pups`: Welpen-Fragen zu PawPatrol (11 Fragen)
 - Pro Runde 6 zufällige Fragen, so viele wie das Haus Fenster hat (`WINDOWS`). Bei 3 Kindern ist so jedes genau zweimal dran. Jede Kategorie braucht mindestens 6 Einträge.
 - "Zurück" muss man kurz gedrückt halten (0,9 s), sonst erscheint "Gedrückt halten". Eine abgebrochene Runde zählt nicht, dasselbe Kind sucht nochmal aus
+- Rundenende (`end`): "Alles gelöscht!", Lob für alle drei, "N von 5 Häusern sind schon gelöscht." und die Kategorien mit Häkchen (`progress`, das neue Häkchen ploppt auf). Es gibt keine Stempel oder andere echte Belohnungen, der Fortschritt steckt nur im Spiel
+- Im Menü haben geschaffte Kategorien ein grünes Häkchen
 - Finale (`final`), wenn alle fünf Kategorien geschafft sind: Konfetti, Fanfare, Applaus, danach "Zum Geburtstag viel Glück" als Spieluhr (Melodie ist gemeinfrei). Knöpfe "Lied nochmal" und "Nochmal spielen" (setzt die erledigten Kategorien zurück)
-- Pause (`pause`): Geburtstagskuchen mit 4 flackernden Kerzen (`CANDLES`, Emils Alter, fest eingetragen) neben dem Dalmatiner, Text "Zeit für Kuchen! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht's!"
+- Pause (`pause`): Geburtstagskuchen mit 4 flackernden Kerzen (`CANDLES`, Emils Alter, fest eingetragen) neben dem Dalmatiner, Text "Zeit für Kuchen! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht’s!"
   - Kommt einmal automatisch nach `PAUSE_AFTER` = 3 Runden: auf dem Endbildschirm heißt der Knopf dann "Zur Pause"
   - Jederzeit über den Knopf "Pause" im Menü (neben den Kindern). Danach kommt keine automatische Pause mehr. "Nochmal spielen" im Finale setzt das zurück
 - Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht
@@ -44,7 +46,7 @@ Zum Starten die Datei im Browser öffnen.
   - falsch: freundliches "Boing" (kein Fehlerton)
   - Rundenende: Fanfare und Applaus, Start: Martinshorn, Knöpfe: kurzes "Plopp"
   - Kompressor am Ausgang, damit nichts übersteuert. Auf dem iPhone `navigator.audioSession.type='playback'`, damit der Ton auch bei Stummschalter läuft
-- Knopf "Vorlesen" über `speechSynthesis` mit deutscher Stimme, liest Frage und Antwortmöglichkeiten (wird ausgeblendet, wenn das Gerät das nicht kann)
+- Knopf "Vorlesen" über `speechSynthesis` mit deutscher Stimme, liest Frage und Antwortmöglichkeiten (wird ausgeblendet, wenn das Gerät das nicht kann). Bei der nächsten Frage, im Menü und in der Pause hört es auf
 - Die Namen stehen auch fest im HTML (Überschrift, Start-, End- und Finalbildschirm, dort auch das Alter), nicht nur in `KIDS`
 
 ## Regeln, die bleiben sollen
@@ -55,7 +57,7 @@ Zum Starten die Datei im Browser öffnen.
 - Ohne Scrollen nutzbar, vor allem im Querformat
 
 ## Getestet
-In Chromium bei 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
+In Chromium bei 891×412 und 891×356 (Galaxy S24 Ultra quer, mit und ohne Browserleiste), 412×891 (hochkant), 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
 Alle Töne offline gerendert: kein Übersteuern, Lautstärken aufeinander abgestimmt.
 Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen, Vorlesen.
 

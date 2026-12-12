@@ -43,7 +43,7 @@ svg{display:block}
   <h1 class="title">Emils Feuerwehr-Quiz</h1>
   <div class="hero" data-art="puppy"></div>
   <p class="sub">Für Emil, Julius und Marten</p>
-  <button class="big" id="go">Los geht's!</button>
+  <button class="big" id="go">Los geht’s!</button>
 </section>
 
 <style>
@@ -88,6 +88,8 @@ svg{display:block}
 .cat svg{width:min(24vmin,160px)}
 @media (orientation:portrait){.cat svg{width:min(20vmin,150px)}}
 .done{background:#e3f3d9}
+.cat{position:relative}
+.cat .tick{position:absolute;right:5%;top:5%;width:clamp(26px,7vmin,48px);height:auto}
 .team,.menuFoot{display:flex;justify-content:center;gap:2.5vmin;flex-wrap:wrap}
 .kid{display:flex;align-items:center;gap:.35em;padding:.1em .8em .1em .25em;font-size:clamp(18px,4.2vmin,32px)}
 .kid svg,.tb svg{width:clamp(40px,11vmin,84px);height:clamp(40px,11vmin,84px)}
@@ -106,7 +108,7 @@ svg{display:block}
 .turn{font-size:clamp(22px,5.5vmin,46px);color:var(--red);text-align:center;line-height:1;display:flex;align-items:center;justify-content:center;gap:.3em}
 @media (orientation:portrait){.bar{flex-wrap:wrap;row-gap:4px}.turn{order:3;width:100%}}
 .tools{display:flex;gap:8px}
-#back{position:relative;overflow:hidden}
+#back{position:relative;overflow:hidden;touch-action:none}
 #back::after{content:'';position:absolute;inset:0;background:rgba(217,57,43,.3);transform:scaleX(0);transform-origin:left}
 #back.hold::after{transform:scaleX(1);transition:transform .9s linear}
 @media (max-width:480px){#sound span{display:none}}
@@ -169,10 +171,15 @@ svg{display:block}
 </section>
 
 <section id="end" class="screen" hidden>
-  <h2 class="title">Alles gelöscht!</h2>
-  <div class="hero" data-art="puppy"></div>
-  <p class="sub">Toll gemacht, Emil, Julius und Marten!<br>Dafür gibt es einen Stempel in den Ausweis.</p>
-  <button class="big" id="again">Weiterspielen</button>
+  <div class="pauseBox">
+    <div class="hero" data-art="puppy"></div>
+    <div class="pauseInfo">
+      <h2 class="title">Alles gelöscht!</h2>
+      <p class="sub">Toll gemacht, Emil, Julius und Marten!<br><span id="endT"></span></p>
+      <div class="progress" id="endProg" aria-hidden="true"></div>
+      <button class="big" id="again">Weiterspielen</button>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -181,16 +188,22 @@ svg{display:block}
 .pauseRow{display:flex;align-items:flex-end;justify-content:center;gap:2vmin}
 .cake{width:min(34vmin,300px)}
 .pauseRow .hero{width:min(26vmin,230px)}
+@media (orientation:portrait){.cake{width:min(46vw,28vh,320px)}.pauseRow .hero{width:min(36vw,24vh,260px)}}
 @media (orientation:landscape){
   .pauseBox{flex-direction:row;gap:4vw}
   .cake{width:min(52vh,28vw,330px)}
   .pauseRow .hero{width:min(42vh,22vw,260px)}
 }
 .progress{display:flex;gap:1.6vmin;justify-content:center;flex-wrap:wrap}
-.step{position:relative;width:clamp(38px,10vmin,72px);aspect-ratio:1;border:3px solid var(--ink);border-radius:50%;background:#fffdf7;padding:.5vmin;opacity:.4}
+.step{position:relative;width:clamp(40px,13vmin,84px);aspect-ratio:1;border:3px solid var(--ink);border-radius:50%;background:#fffdf7;padding:.5vmin;opacity:.4}
 .step svg{width:100%;height:100%}
 .step.ok{background:#cdeab9;opacity:1}
 .step .tick{position:absolute;right:-8%;bottom:-8%;width:45%;height:45%}
+.step.new{animation:pop .7s .5s both}
+@keyframes pop{0%{transform:scale(.4);opacity:.4}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+#end .hero{width:min(30vmin,260px)}
+@media (orientation:landscape){#end .hero{width:min(56vh,26vw,300px)}}
+@media (orientation:portrait){#end .hero{width:min(60vw,34vh,320px)}}
 </style>
 <section id="pause" class="screen" hidden>
   <div class="pauseBox">
@@ -199,7 +212,7 @@ svg{display:block}
       <h2 class="title">Pause!</h2>
       <p class="sub" id="pauseT"></p>
       <div class="progress" id="progress" aria-hidden="true"></div>
-      <button class="big" id="resume">Weiter geht's!</button>
+      <button class="big" id="resume">Weiter geht’s!</button>
     </div>
   </div>
 </section>
@@ -381,7 +394,7 @@ const SETS={
   {q:'Womit kommt die Feuerwehr ganz hoch hinauf?',opts:[['ladder','Leiter'],['balloon','Luftballon'],['teddy','Teddy']],why:'Die Drehleiter ist riesig lang.'},
   {q:'Womit fährt die Feuerwehr zum Einsatz?',opts:[['truck','Feuerwehrauto'],['bike','Fahrrad'],['digger','Bagger']],why:'Mit Blaulicht und Tatütata.'},
   {q:'Was ziehen Feuerwehrleute an die Füße?',opts:[['boots','Stiefel'],['flippers','Flossen'],['skate','Rollschuhe']],why:'Die Stiefel schützen die Füße.'},
-  {q:'Womit kann man im Rauch atmen?',opts:[['mask','Atemmaske'],['glasses','Sonnenbrille'],['snorkel','Schnorchel']],why:'Die Luft kommt aus einer Flasche auf dem Rücken.'},
+  {q:'Womit atmen Feuerwehrleute im Rauch?',opts:[['mask','Atemmaske'],['glasses','Sonnenbrille'],['snorkel','Schnorchel']],why:'Die Luft kommt aus einer Flasche auf dem Rücken.'},
   {q:'Womit leuchtet die Feuerwehr im Dunkeln?',opts:[['torch','Lampe'],['candle','Kerze'],['ice','Eis']],why:'Eine Kerze wäre ja selbst ein Feuer!'},
   {q:'Wo holt die Feuerwehr Wasser an der Straße?',opts:[['hydrant','Hydrant'],['mailbox','Briefkasten'],['bin','Mülltonne']],why:'Im Hydranten ist ganz viel Wasser.'}]},
  count:{name:'Wie viele?',icon:'flame',list:[2,3,4,5,6,7,8].map(n=>({n}))},
@@ -389,9 +402,9 @@ const SETS={
   MOVE('Klettert auf der Stelle eine lange Leiter hoch!','ladder'),
   MOVE('Bei Rauch: Krabbelt ganz tief über den Boden!','smoke'),
   MOVE('Haltet den Schlauch fest und macht laut: Pschhh!','hose'),
-  MOVE('Alle zusammen wie das Feuerwehrauto: Tatü-tata!','truck'),
+  MOVE('Alle zusammen wie das Feuerwehrauto: Tatütata!','truck'),
   MOVE('Stiefel an! Stampft ganz fest mit den Füßen!','boots'),
-  MOVE('Pustet die Flamme aus, so fest ihr könnt!','flame'),
+  MOVE('Übt schon mal für den Kuchen: Pustet ganz fest!','candle'),
   MOVE('Alarm! Lauft auf der Stelle, so schnell ihr könnt!','alarm'),
   MOVE('Hüpft wie Wassertropfen ganz hoch!','drop')]},
  pups:{name:'Welpen-Fragen',icon:'who',list:[
@@ -508,6 +521,7 @@ function stopSong(){if(song&&ac){song.gain.setTargetAtTime(0,ac.currentTime,.05)
 
 let voice=null;
 function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));voice=v.find(x=>x.lang==='de-DE'&&x.localService)||v.find(x=>x.lang==='de-DE')||v[0]||null}
+function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
 function speak(){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken);u.lang='de-DE';if(voice)u.voice=voice;u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}
 const SPK='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>';
 function soundBtn(){const b=$('sound');b.setAttribute('aria-pressed',soundOn);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path d="${soundOn?'M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12':'M16 9l5 6M21 9l-5 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span> Ton ${soundOn?'an':'aus'}</span>`;b.setAttribute('aria-label',soundOn?'Ton an':'Ton aus')}
@@ -560,13 +574,21 @@ function cakeSvg(anim){
  const fl=CANDLES.map(([x])=>`<g transform="translate(${x-16} ${(68-182*.16).toFixed(1)}) scale(.16)"><g class="${anim?'flame':''}">${g(FLAME)}</g></g>`).join('');
  return `<svg viewBox="0 0 200 200" aria-hidden="true">${g(s)}${fl}</svg>`;
 }
+// Häkchen für geschaffte Kategorien (Pause, Rundenende, Menü)
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4f9d5d" stroke="#3b2f2a" stroke-width="1.5"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const houses=n=>`${n} von ${Object.keys(SETS).length} Häusern ${n===1?'ist':'sind'} schon gelöscht.`;
+function progress(el,fresh){el.innerHTML=Object.entries(SETS).map(([k,v])=>`<span class="step ${done.has(k)?'ok':''} ${k===fresh?'new':''}">${svg(ART[v.icon]())}${done.has(k)?TICK:''}</span>`).join('')}
 function pause(){
- paused=true;stopSong();
- const n=done.size,all=Object.keys(SETS).length;
- $('pauseT').textContent=n?`Zeit für Kuchen! ${n} von ${all} Häusern ${n===1?'ist':'sind'} schon gelöscht.`:'Zeit für Kuchen!';
- const tick='<svg class="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#4f9d5d" stroke="#3b2f2a" stroke-width="1.5"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- $('progress').innerHTML=Object.entries(SETS).map(([k,v])=>`<span class="step ${done.has(k)?'ok':''}">${svg(ART[v.icon]())}${done.has(k)?tick:''}</span>`).join('');
+ paused=true;stopSong();hush();
+ const n=done.size;
+ $('pauseT').textContent=n?`Zeit für Kuchen! ${houses(n)}`:'Zeit für Kuchen!';
+ progress($('progress'));
  show('pause');SND.gong();
+}
+function roundEnd(){
+ $('endT').textContent=houses(done.size);progress($('endProg'),cat);
+ $('again').textContent=pauseDue()?'Zur Pause':'Weiterspielen';
+ show('end');SND.fanfare();SND.applause();
 }
 
 function finale(){
@@ -577,10 +599,10 @@ function finale(){
 }
 
 function menu(){
- stopSong();
+ stopSong();hush();
  $('team').innerHTML=team();
  $('menuT').innerHTML=`<span class="tb">${look(LOOK[chooser])}</span><span>${KIDS[chooser]} sucht aus!</span>`;
- $('cats').innerHTML=Object.entries(SETS).map(([k,v])=>`<button class="cat ${done.has(k)?'done':''}" data-k="${k}">${svg(ART[v.icon]())}<span>${v.name}</span></button>`).join('');
+ $('cats').innerHTML=Object.entries(SETS).map(([k,v])=>`<button class="cat ${done.has(k)?'done':''}" data-k="${k}">${svg(ART[v.icon]())}<span>${v.name}</span>${done.has(k)?TICK:''}</button>`).join('');
  show('menu');
 }
 function start(k){
@@ -590,7 +612,7 @@ function start(k){
 }
 
 function ask(){
- const it=round[idx],ki=kidIdx(),kid=KIDS[ki];solved=false;
+ hush();const it=round[idx],ki=kidIdx(),kid=KIDS[ki];solved=false;
  const q=it.n?`Wie viele ${COUNT[it.k][0]} siehst du?`:it.q;
  const me=look(LOOK[ki]);$('turn').innerHTML=`<span class="tb">${me}</span><span>${kid} ${it.move?'macht vor':'ist dran'}!</span>`;$('hb').innerHTML=me;
  $('q').textContent=q;
@@ -629,7 +651,7 @@ function answer(b,ok,kid,it){
  $('f'+idx).classList.add('out');$('s'+idx).classList.add('on');
  $('msg').innerHTML='';const t=document.createElement('span');t.textContent=`${it.move?'Super':'Genau'}, ${kid}! ${it.why||''}`;$('msg').appendChild(t);
  const n=document.createElement('button');n.textContent=idx===round.length-1?'Geschafft!':'Weiter';
- n.onclick=()=>{idx++;if(idx<round.length){SND.pop();ask()}else{done.add(cat);chooser=(chooser+1)%KIDS.length;if(done.size===Object.keys(SETS).length)finale();else{$('again').textContent=pauseDue()?'Zur Pause':'Weiterspielen';show('end');SND.fanfare();SND.applause()}}};
+ n.onclick=()=>{idx++;if(idx<round.length){SND.pop();ask()}else{done.add(cat);chooser=(chooser+1)%KIDS.length;if(done.size===Object.keys(SETS).length)finale();else roundEnd()}};
  $('msg').appendChild(n);
 }
 
@@ -648,12 +670,12 @@ $('pauseBtn').onclick=pause;
 $('resume').onclick=()=>{SND.siren();menu()};
 $('cake').innerHTML=cakeSvg(true);$('pauseIcon').innerHTML=cakeSvg(false);
 // "Zurück" muss man kurz gedrückt halten, damit ein Versehen nicht die Runde beendet
-{const bk=$('back');let ht=null;
+{const bk=$('back');let ht=null,fired=false;
  const stop=()=>{clearTimeout(ht);ht=null;bk.classList.remove('hold')};
- bk.onpointerdown=()=>{bk.classList.add('hold');ht=setTimeout(()=>{stop();SND.pop();menu()},900)};
+ bk.onpointerdown=()=>{fired=false;bk.classList.add('hold');ht=setTimeout(()=>{stop();fired=true;bk.textContent='Zurück';SND.pop();menu()},900)};
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>bk.addEventListener(ev,stop));
  bk.oncontextmenu=e=>e.preventDefault();
- bk.onclick=e=>{if(e.detail===0){menu();return}bk.textContent='Gedrückt halten';clearTimeout(bk.t);bk.t=setTimeout(()=>{bk.textContent='Zurück'},1600)}}
+ bk.onclick=e=>{if(fired){fired=false;return}if(e.detail===0){menu();return}bk.textContent='Gedrückt halten';clearTimeout(bk.t);bk.t=setTimeout(()=>{bk.textContent='Zurück'},1600)}}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b){SND.pop();start(b.dataset.k)}};
 $('sound').onclick=()=>{soundOn=!soundOn;soundBtn();SND.pop()};
 soundBtn();
