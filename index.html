@@ -185,12 +185,14 @@ svg{display:block}
 .pauseBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;width:100%}
 .pauseInfo{display:flex;flex-direction:column;align-items:center;gap:2vmin;max-width:34em}
 .pauseRow{display:flex;align-items:flex-end;justify-content:center;gap:2vmin}
-.cake{width:min(34vmin,300px)}
+.muffins{width:min(34vmin,300px)}
+.hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-7px) rotate(-2deg)}}
 .pauseRow .hero{width:min(26vmin,230px)}
-@media (orientation:portrait){.cake{width:min(46vw,28vh,320px)}.pauseRow .hero{width:min(36vw,24vh,260px)}}
+@media (orientation:portrait){.muffins{width:min(46vw,28vh,320px)}.pauseRow .hero{width:min(36vw,24vh,260px)}}
 @media (orientation:landscape){
   .pauseBox{flex-direction:row;gap:4vw}
-  .cake{width:min(52vh,28vw,330px)}
+  .muffins{width:min(52vh,28vw,330px)}
   .pauseRow .hero{width:min(42vh,22vw,260px)}
 }
 .progress{display:flex;gap:1.6vmin;justify-content:center;flex-wrap:wrap}
@@ -206,7 +208,7 @@ svg{display:block}
 </style>
 <section id="pause" class="screen" hidden>
   <div class="pauseBox">
-    <div class="pauseRow"><div class="cake" id="cake"></div><div class="hero" data-art="puppy"></div></div>
+    <div class="pauseRow"><div class="muffins" id="muffins"></div><div class="hero" data-art="puppy"></div></div>
     <div class="pauseInfo">
       <h2 class="title">Pause!</h2>
       <p class="sub" id="pauseT"></p>
@@ -403,7 +405,6 @@ const SETS={
   MOVE('Haltet den Schlauch fest und macht laut: Pschhh!','hose'),
   MOVE('Alle zusammen wie das Feuerwehrauto: Tatütata!','truck'),
   MOVE('Stiefel an! Stampft ganz fest mit den Füßen!','boots'),
-  MOVE('Übt schon mal für den Kuchen: Pustet ganz fest!','candle'),
   MOVE('Alarm! Lauft auf der Stelle, so schnell ihr könnt!','alarm'),
   MOVE('Hüpft wie Wassertropfen ganz hoch!','drop')]},
  pups:{name:'Welpen-Fragen',icon:'who',list:[
@@ -560,14 +561,23 @@ const team=(tag='button')=>KIDS.map((k,i)=>`<${tag} class="kid" data-i="${i}">${
 const PAUSE_AFTER=3;
 let paused=false;
 const pauseDue=()=>!paused&&done.size===PAUSE_AFTER&&done.size<Object.keys(SETS).length;
-const CANDLES=[[58,'#d9392b'],[86,'#4a86d8'],[114,'#ffd45c'],[142,'#4f9d5d']]; // 4 Kerzen für den 4. Geburtstag
-function cakeSvg(anim){
- const s=p('M14 172H186Q180 188 160 188H40Q20 188 14 172Z','#e9e4da')+r(30,110,140,64,'#f6c79b',10)
-  +p('M30 120Q30 108 42 108H158Q170 108 170 120V128Q160 140 150 128Q140 142 128 128Q116 142 104 128Q92 142 80 128Q68 142 56 128Q44 140 30 128Z','#f4a3b5')
-  +[[50,154,'#4a86d8'],[78,162,'#ffd45c'],[104,152,'#4f9d5d'],[128,164,'#d9392b'],[152,152,'#b77bd1']].map(([x,y,f])=>c(x,y,4,f,'stroke="none"')).join('')
-  +CANDLES.map(([x,col])=>p(`M${x} 76V68`,'none','stroke-width="3"')+r(x-6,76,12,34,col,3)).join('');
- const fl=CANDLES.map(([x])=>`<g transform="translate(${x-16} ${(68-182*.16).toFixed(1)}) scale(.16)"><g class="${anim?'flame':''}">${g(FLAME)}</g></g>`).join('');
- return `<svg viewBox="0 0 200 200" aria-hidden="true">${g(s)}${fl}</svg>`;
+// Drei Muffins ohne Kerzen, die Förmchen in den Farben der Kinder
+const CUPS=['#d9392b','#4a86d8','#ffd45c'];
+function muffin(x,cup,top,deco){
+ return p(`M${x-24} 126H${x+24}L${x+18} 172H${x-18}Z`,cup)
+  +[[-12,-9],[0,0],[12,9]].map(([a,b])=>p(`M${x+a} 130L${x+b} 168`,'none','stroke-width="2.5" stroke-opacity=".45"')).join('')
+  +p(`M${x-28} 130Q${x-32} 112 ${x-20} 104Q${x-14} 88 ${x} 90Q${x+14} 86 ${x+20} 102Q${x+32} 110 ${x+28} 130Q${x} 136 ${x-28} 130Z`,top)+deco(x);
+}
+const DOTS=(pts,cols)=>x=>pts.map(([a,b],i)=>c(x+a,b,3.5,cols[i%cols.length],'stroke="none"')).join('');
+const LINES=(pts,cols)=>x=>pts.map(([a,b],i)=>p(`M${x+a} ${b}l5 -3`,'none',`stroke="${cols[i%cols.length]}" stroke-width="3.5"`)).join('');
+const TOPS=[
+ ['#8a5432',LINES([[-16,116],[-4,104],[8,112],[14,122],[-8,122],[2,96]],['#fff4c9','#ffd45c'])], // Schoko mit Streuseln
+ ['#f4a3b5',DOTS([[-14,114],[-2,102],[10,108],[16,120],[-6,122],[4,116]],['#4a86d8','#ffd45c','#4f9d5d','#d9392b'])], // rosa Guss
+ ['#e0a95e',DOTS([[-14,116],[0,104],[12,112],[4,122],[-8,104]],['#5a3720'])]]; // Schokostückchen
+function muffinSvg(anim,cols=[]){
+ const plate=p('M14 172H186Q180 188 160 188H40Q20 188 14 172Z','#e9e4da');
+ const m=[[0,46],[2,154],[1,100]].map(([i,x])=>`<g class="${anim?'hop':''}" style="animation-delay:${i*.25}s">${g(muffin(x,cols[i]||CUPS[i],TOPS[i][0],TOPS[i][1]))}</g>`).join('');
+ return `<svg viewBox="0 0 200 200" aria-hidden="true">${g(plate)}${m}</svg>`;
 }
 // Häkchen für geschaffte Kategorien (Pause, Rundenende, Menü)
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4f9d5d" stroke="#3b2f2a" stroke-width="1.5"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -576,7 +586,8 @@ function progress(el,fresh){el.innerHTML=Object.entries(SETS).map(([k,v])=>`<spa
 function pause(){
  paused=true;stopSong();
  const n=done.size;
- $('pauseT').textContent=n?`Zeit für Kuchen! ${houses(n)}`:'Zeit für Kuchen!';
+ $('pauseT').textContent=n?`Zeit für Muffins! ${houses(n)}`:'Zeit für Muffins!';
+ $('muffins').innerHTML=muffinSvg(true,LOOK.map(l=>l&&l.col));
  progress($('progress'));
  show('pause');SND.gong();
 }
@@ -660,7 +671,7 @@ $('restart').onclick=()=>{done.clear();paused=false;SND.pop();menu()};
 $('again').onclick=()=>{SND.pop();pauseDue()?pause():menu()};
 $('pauseBtn').onclick=pause;
 $('resume').onclick=()=>{SND.siren();menu()};
-$('cake').innerHTML=cakeSvg(true);$('pauseIcon').innerHTML=cakeSvg(false);
+$('pauseIcon').innerHTML=muffinSvg(false);
 // "Zurück" muss man kurz gedrückt halten, damit ein Versehen nicht die Runde beendet
 {const bk=$('back');let ht=null,fired=false;
  const stop=()=>{clearTimeout(ht);ht=null;bk.classList.remove('hold')};

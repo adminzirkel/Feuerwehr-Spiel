@@ -26,14 +26,14 @@ Zum Starten die Datei im Browser öffnen.
   - `tf`: Richtig oder falsch (12 Fragen, halb richtig, halb falsch, viel Brandschutz: 112/110, Rauchmelder, krabbeln, kein Aufzug)
   - `need`: Was braucht die Feuerwehr (8 Fragen, je 3 Bilder, der erste Eintrag in `opts` ist richtig)
   - `count`: "Wie viele?" 2 bis 8 Flammen, Helme oder Wassertropfen (`COUNT`), ab 5 in zwei Reihen, die falschen Zahlen liegen nah dran
-  - `move`: Feuerwehr-Training (8 Aufgaben zum Mitmachen, `MOVE`). Ein Kind macht vor, alle machen mit, nur ein Knopf "Geschafft!"
+  - `move`: Feuerwehr-Training (7 Aufgaben zum Mitmachen, `MOVE`). Ein Kind macht vor, alle machen mit, nur ein Knopf "Geschafft!"
   - `pups`: Welpen-Fragen zu PawPatrol (11 Fragen)
 - Pro Runde 6 zufällige Fragen, so viele wie das Haus Fenster hat (`WINDOWS`). Bei 3 Kindern ist so jedes genau zweimal dran. Jede Kategorie braucht mindestens 6 Einträge.
 - "Zurück" muss man kurz gedrückt halten (0,9 s), sonst erscheint "Gedrückt halten". Eine abgebrochene Runde zählt nicht, dasselbe Kind sucht nochmal aus
 - Rundenende (`end`): "Alles gelöscht!", Lob für alle drei, "N von 5 Häusern sind schon gelöscht." und die Kategorien mit Häkchen (`progress`, das neue Häkchen ploppt auf). Es gibt keine Stempel oder andere echte Belohnungen, der Fortschritt steckt nur im Spiel
 - Im Menü haben geschaffte Kategorien ein grünes Häkchen
 - Finale (`final`), wenn alle fünf Kategorien geschafft sind: Konfetti, Fanfare, Applaus, danach "Zum Geburtstag viel Glück" als Spieluhr (Melodie ist gemeinfrei). Knöpfe "Lied nochmal" und "Nochmal spielen" (setzt die erledigten Kategorien zurück)
-- Pause (`pause`): Geburtstagskuchen mit 4 flackernden Kerzen (`CANDLES`, Emils Alter, fest eingetragen) neben dem Dalmatiner, Text "Zeit für Kuchen! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht’s!"
+- Pause (`pause`): drei hüpfende Muffins ohne Kerzen (`muffinSvg`, die Förmchen in den Farben der Kinder, `CUPS` als Ersatz) neben dem Dalmatiner, Text "Zeit für Muffins! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht’s!"
   - Kommt einmal automatisch nach `PAUSE_AFTER` = 3 Runden: auf dem Endbildschirm heißt der Knopf dann "Zur Pause"
   - Jederzeit über den Knopf "Pause" im Menü (neben den Kindern). Danach kommt keine automatische Pause mehr. "Nochmal spielen" im Finale setzt das zurück
 - Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht
@@ -50,6 +50,7 @@ Zum Starten die Datei im Browser öffnen.
 - Die Namen stehen auch fest im HTML (Überschrift, Start-, End- und Finalbildschirm, dort auch das Alter), nicht nur in `KIDS`
 
 ## Regeln, die bleiben sollen
+- Auf der Feier gibt es Muffins ohne Kerzen, keinen Kuchen: nichts mit Kuchen, Kerzen oder Pusten einbauen
 - Kindgerecht, wie ein Kinderbuch mit Aquarell oder Buntstift
 - Große Knöpfe, Bilder statt Text bei den Antworten
 - Niemand verliert: Bei einer falschen Antwort darf man es nochmal probieren
