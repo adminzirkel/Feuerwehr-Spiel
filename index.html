@@ -38,12 +38,14 @@ svg{display:block}
 .sub{font-size:clamp(20px,5vmin,40px)}
 .big{font-size:clamp(24px,6vmin,48px);padding:.25em 1.4em;background:var(--sun)}
 .hero{width:min(36vmin,300px)}
+.startBtns{display:flex;align-items:center;justify-content:center;gap:3vmin;flex-wrap:wrap}
+.small{font-size:clamp(18px,4vmin,28px);padding:.2em 1em}
 </style>
 <section id="start" class="screen">
   <h1 class="title">Emils Feuerwehr-Quiz</h1>
   <div class="hero" data-art="puppy"></div>
   <p class="sub">Für Emil, Julius und Marten</p>
-  <button class="big" id="go">Los geht’s!</button>
+  <div class="startBtns"><button class="big" id="go">Los geht’s!</button><button class="small" id="fresh" hidden>Neu anfangen</button></div>
 </section>
 
 <style>
@@ -82,7 +84,7 @@ svg{display:block}
 .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:2.5vmin;width:min(94vw,1000px)}
 .cat:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 1.25vmin)}
 @media (orientation:landscape){.cats{grid-template-columns:repeat(5,1fr)}.cat:last-child:nth-child(odd){grid-column:auto;width:auto;justify-self:stretch}}
-.menuT{display:flex;align-items:center;justify-content:center;gap:.25em}
+.menuT{display:flex;align-items:center;justify-content:center;gap:.25em;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .menuT .tb svg{width:1.3em;height:1.3em}
 .cat{display:flex;flex-direction:column;align-items:center;gap:1vmin;padding:2vmin;font-size:clamp(19px,4.4vmin,34px);line-height:1.05}
 .cat svg{width:min(24vmin,160px)}
@@ -430,7 +432,14 @@ const kidIdx=()=>(first+idx)%KIDS.length;
 const done=new Set();
 
 let screen='start';
-function show(id){screen=id;['start','who','menu','play','end','pause','final'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);awake();fsBtn()}
+function show(id){screen=id;['start','who','menu','play','end','pause','final'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);awake();fsBtn();save()}
+
+// Spielstand merken, falls der Browser aus Versehen zugeht. Gilt nur am selben Tag, damit ein Probelauf nicht in die Feier rutscht
+const KEY='feuerwehr-quiz';
+const today=()=>new Date().toDateString();
+function save(){try{localStorage.setItem(KEY,JSON.stringify({day:today(),chooser,paused,done:[...done],look:LOOK}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&d.day===today()?d:null}catch(e){return null}}
+const started=()=>LOOK.some(Boolean)||done.size>0;
 
 // Vollbild: startet mit "Los geht's", der Knopf erscheint nur, wenn das Gerät es kann und man gerade nicht im Vollbild ist
 // (iPhone-Safari erlaubt Webseiten kein Vollbild, dann bleibt der Knopf weg)
@@ -439,7 +448,9 @@ const canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function goFS(){if(!canFS||isFS())return;try{const pr=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 function fsBtn(){$('fs').hidden=!canFS||isFS()||screen==='play'}
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsBtn));
+// im Vollbild das Querformat festhalten, damit das Bild auf dem Fernseher nicht kippt (geht nicht überall, dann passiert nichts)
+function lockLand(){try{const o=window.screen.orientation;if(o&&o.lock&&isFS()){const pr=o.lock('landscape');if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsBtn();lockLand()}));
 
 // Bildschirm nicht ausgehen lassen, solange das Quiz offen ist
 let lock=null;
@@ -523,12 +534,12 @@ const SPK='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>';
 function soundBtn(){const b=$('sound');b.setAttribute('aria-pressed',soundOn);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path d="${soundOn?'M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12':'M16 9l5 6M21 9l-5 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span> Ton ${soundOn?'an':'aus'}</span>`;b.setAttribute('aria-label',soundOn?'Ton an':'Ton aus')}
 
 /* ---------- Spiel ---------- */
-const WINDOWS=[[100,70],[52,122],[100,122],[148,122],[52,176],[148,176]]; // so viele Fragen pro Runde, bei 3 Kindern ist jedes zweimal dran
+const WINDOWS=[[100,64],[56,136],[144,136]]; // so viele Fragen pro Runde, bei 3 Kindern ist jedes einmal dran (5 Runden dauern so etwa 15 Minuten)
 function house(){
  let s=p('M24 92H176V212H24Z','#f6e3bd')+p('M10 96L100 18L190 96Z','#c4553f')+r(84,162,32,50,'#a9703b')+c(108,188,3,INK);
- WINDOWS.forEach(([x,y])=>{s+=r(x-19,y-18,38,36,'#bfe4f4',4)});
+ WINDOWS.forEach(([x,y])=>{s+=r(x-24,y-22,48,44,'#bfe4f4',5)+p(`M${x} ${y-22}V${y+22}M${x-24} ${y}H${x+24}`,'none','stroke-width="3"')});
  let f='';
- WINDOWS.forEach(([x,y],i)=>{f+=`<g transform="translate(${x-25} ${y-36}) scale(.27)"><g id="f${i}" class="flame">${g(FLAME)}</g></g><g transform="translate(${x} ${y-8})"><g id="s${i}" class="splash">${[[-18,0],[0,-10],[18,0],[-8,14],[10,13]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#4a86d8" stroke="${INK}" stroke-width="2"/>`).join('')}</g></g>`});
+ WINDOWS.forEach(([x,y],i)=>{f+=`<g transform="translate(${x-31} ${y-46}) scale(.335)"><g id="f${i}" class="flame">${g(FLAME)}</g></g><g transform="translate(${x} ${y-10}) scale(1.25)"><g id="s${i}" class="splash">${[[-18,0],[0,-10],[18,0],[-8,14],[10,13]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#4a86d8" stroke="${INK}" stroke-width="2"/>`).join('')}</g></g>`});
  $('house').innerHTML=`<svg viewBox="0 0 200 220" role="img" aria-label="Brennendes Haus">${g(s)}${f}</svg>`;
 }
 // verstreute Dinge zum Zählen, ab 5 in zwei Reihen
@@ -662,6 +673,7 @@ document.querySelectorAll('[data-art]').forEach(e=>e.innerHTML=svg(ART[e.dataset
 $('fs').onclick=()=>{SND.pop();goFS()};
 fsBtn();
 $('go').onclick=()=>{goFS();SND.siren();const i=LOOK.findIndex(l=>!l);i<0?menu():who(i)};
+$('fresh').onclick=()=>{LOOK.fill(null);done.clear();chooser=0;paused=false;$('fresh').hidden=true;goFS();SND.siren();who(0)};
 $('syms').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){cur.sym=b.dataset.s;SND.pop();renderWho()}};
 $('cols').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){cur.col=b.dataset.c;SND.pop();renderWho()}};
 $('whoNext').onclick=()=>{LOOK[wk]={...cur};SND.chime();if(!whoOnly&&wk<KIDS.length-1)who(wk+1);else menu()};
@@ -679,14 +691,20 @@ $('pauseIcon').innerHTML=muffinSvg(false);
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>bk.addEventListener(ev,stop));
  bk.oncontextmenu=e=>e.preventDefault();
  bk.onclick=e=>{if(fired){fired=false;return}if(e.detail===0){menu();return}bk.textContent='Gedrückt halten';clearTimeout(bk.t);bk.t=setTimeout(()=>{bk.textContent='Zurück'},1600)}}
+// Versteckt für Erwachsene: Menütitel 1,5 s gedrückt halten springt zum Finale, wenn die Kinder nicht mehr mögen
+{const t=$('menuT');let ht=null;const stop=()=>{clearTimeout(ht);ht=null};
+ t.onpointerdown=()=>{stop();ht=setTimeout(()=>{ht=null;finale()},1500)};
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>t.addEventListener(ev,stop));
+ t.oncontextmenu=e=>e.preventDefault()}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b){SND.pop();start(b.dataset.k)}};
 $('sound').onclick=()=>{soundOn=!soundOn;soundBtn();SND.pop()};
 soundBtn();
 
 // Spielstand behalten, wenn die Seite neu geladen wird (claude.ai)
 window.claude?.hot?.snapshot?.(()=>({chooser,paused,done:[...done],look:LOOK}));
-const boot=d=>{chooser=(d?.chooser||0)%KIDS.length;paused=!!d?.paused;(d?.done||[]).forEach(k=>SETS[k]&&done.add(k));(d?.look||[]).forEach((l,i)=>{if(i<KIDS.length&&l&&SYMS[l.sym])LOOK[i]={sym:l.sym,col:l.col}})};
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+const boot=d=>{if(!d||!(d.look||d.done))d=load()||{};chooser=(d?.chooser||0)%KIDS.length;paused=!!d?.paused;(d?.done||[]).forEach(k=>SETS[k]&&done.add(k));(d?.look||[]).forEach((l,i)=>{if(i<KIDS.length&&l&&SYMS[l.sym]&&COLORS.some(([,c])=>c===l.col))LOOK[i]={sym:l.sym,col:l.col}})};
+const boot2=d=>{boot(d);$('fresh').hidden=!started()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot2):boot2(window.claude?.hot?.data??{});
 </script>
 </body>
 </html>

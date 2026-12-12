@@ -28,16 +28,19 @@ Zum Starten die Datei im Browser öffnen.
   - `count`: "Wie viele?" 2 bis 8 Flammen, Helme oder Wassertropfen (`COUNT`), ab 5 in zwei Reihen, die falschen Zahlen liegen nah dran
   - `move`: Feuerwehr-Training (7 Aufgaben zum Mitmachen, `MOVE`). Ein Kind macht vor, alle machen mit, nur ein Knopf "Geschafft!"
   - `pups`: Welpen-Fragen zu PawPatrol (11 Fragen)
-- Pro Runde 6 zufällige Fragen, so viele wie das Haus Fenster hat (`WINDOWS`). Bei 3 Kindern ist so jedes genau zweimal dran. Jede Kategorie braucht mindestens 6 Einträge.
+- Pro Runde 3 zufällige Fragen, so viele wie das Haus Fenster hat (`WINDOWS`). Bei 3 Kindern ist so jedes genau einmal dran. Alle 5 Runden zusammen dauern etwa 15 Minuten. Jede Kategorie braucht mindestens 3 Einträge.
 - "Zurück" muss man kurz gedrückt halten (0,9 s), sonst erscheint "Gedrückt halten". Eine abgebrochene Runde zählt nicht, dasselbe Kind sucht nochmal aus
 - Rundenende (`end`): "Alles gelöscht!", Lob für alle drei, "N von 5 Häusern sind schon gelöscht." und die Kategorien mit Häkchen (`progress`, das neue Häkchen ploppt auf). Es gibt keine Stempel oder andere echte Belohnungen, der Fortschritt steckt nur im Spiel
 - Im Menü haben geschaffte Kategorien ein grünes Häkchen
+- Versteckt für Erwachsene: Den Menütitel 1,5 s gedrückt halten springt sofort zum Finale (wenn die Kinder nicht mehr mögen)
+- Spielstand (Bilder, geschaffte Kategorien, wer aussucht, Pause) wird in `localStorage` (`KEY`) gemerkt, aber nur am selben Tag, damit ein Probelauf nicht in die Feier rutscht. Gibt es einen Spielstand, steht auf dem Start "Neu anfangen" neben "Los geht’s!". In der claude.ai-Ansicht kommt zusätzlich `window.claude.hot` zum Zug
 - Finale (`final`), wenn alle fünf Kategorien geschafft sind: Konfetti, Fanfare, Applaus, danach "Zum Geburtstag viel Glück" als Spieluhr (Melodie ist gemeinfrei). Knöpfe "Lied nochmal" und "Nochmal spielen" (setzt die erledigten Kategorien zurück)
 - Pause (`pause`): drei hüpfende Muffins ohne Kerzen (`muffinSvg`, die Förmchen in den Farben der Kinder, `CUPS` als Ersatz) neben dem Dalmatiner, Text "Zeit für Muffins! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht’s!"
   - Kommt einmal automatisch nach `PAUSE_AFTER` = 3 Runden: auf dem Endbildschirm heißt der Knopf dann "Zur Pause"
   - Jederzeit über den Knopf "Pause" im Menü (neben den Kindern). Danach kommt keine automatische Pause mehr. "Nochmal spielen" im Finale setzt das zurück
 - Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht
 - Vollbild: "Los geht's!" schaltet es ein (`goFS`). Der Knopf "Vollbild" unten rechts erscheint nur, wenn das Gerät Vollbild kann und man gerade nicht drin ist, nie beim Spielen selbst (`fsBtn`). Klappt in Chrome (Android, Computer), auf dem iPad und in der claude.ai-Ansicht. iPhone-Safari erlaubt Webseiten kein Vollbild, dort bleibt der Knopf weg
+  - Im Vollbild wird das Querformat festgehalten (`lockLand`), wo der Browser das erlaubt. Achtung: `screen` ist im Spiel eine eigene Variable für den aktuellen Bildschirm, für die Browser-Schnittstelle `window.screen` schreiben
 - Jede richtige Antwort löscht eine Flamme
 - `ART`: alle Zeichnungen als SVG, der Filter `#crayon` erzeugt den Buntstift-Look
   - `ART.puppy` ist ein eigener Dalmatiner mit rotem Feuerwehrhelm, braunen Augen und blauem Halstuch (bewusst keine PawPatrol-Figur)
@@ -50,6 +53,7 @@ Zum Starten die Datei im Browser öffnen.
 - Die Namen stehen auch fest im HTML (Überschrift, Start-, End- und Finalbildschirm, dort auch das Alter), nicht nur in `KIDS`
 
 ## Regeln, die bleiben sollen
+- Das ganze Spiel soll höchstens 20 Minuten dauern
 - Auf der Feier gibt es Muffins ohne Kerzen, keinen Kuchen: nichts mit Kuchen, Kerzen oder Pusten einbauen
 - Kindgerecht, wie ein Kinderbuch mit Aquarell oder Buntstift
 - Große Knöpfe, Bilder statt Text bei den Antworten
@@ -58,7 +62,7 @@ Zum Starten die Datei im Browser öffnen.
 - Ohne Scrollen nutzbar, vor allem im Querformat
 
 ## Getestet
-In Chromium bei 891×412 und 891×356 (Galaxy S24 Ultra quer, mit und ohne Browserleiste), 412×891 (hochkant), 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
+In Chromium bei 891×412 und 891×356 (Galaxy S24 Ultra quer, mit und ohne Browserleiste), 412×891 (hochkant), 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind einmal, Aussucher fängt an), Spielstand nach Neuladen, "Neu anfangen", Spielstand vom Vortag wird ignoriert, Finale vorziehen, Querformat-Sperre wird angefragt, "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, Vollbild ein und aus (auch in der claude.ai-Ansicht), keine Skriptfehler, kein Scrollen.
 Alle Töne offline gerendert: kein Übersteuern, Lautstärken aufeinander abgestimmt.
 Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen.
 
