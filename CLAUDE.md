@@ -38,7 +38,7 @@ Zum Starten die Datei im Browser öffnen.
 - Pause (`pause`): drei hüpfende Muffins ohne Kerzen (`muffinSvg`, die Förmchen in den Farben der Kinder, `CUPS` als Ersatz) neben dem Dalmatiner, Text "Zeit für Muffins! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht’s!"
   - Kommt einmal automatisch nach `PAUSE_AFTER` = 3 Runden: auf dem Endbildschirm heißt der Knopf dann "Zur Pause"
   - Jederzeit über den Knopf "Pause" im Menü (neben den Kindern). Danach kommt keine automatische Pause mehr. "Nochmal spielen" im Finale setzt das zurück
-- Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht
+- Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht. In der claude.ai-Ansicht blockiert claude.ai das (geprüft), dort am Handy den Bildschirm-Timeout hochstellen
 - Vollbild: "Los geht's!" schaltet es ein (`goFS`). Der Knopf "Vollbild" unten rechts erscheint nur, wenn das Gerät Vollbild kann und man gerade nicht drin ist, nie beim Spielen selbst (`fsBtn`). Klappt in Chrome (Android, Computer), auf dem iPad und in der claude.ai-Ansicht. iPhone-Safari erlaubt Webseiten kein Vollbild, dort bleibt der Knopf weg
   - Im Vollbild wird das Querformat festgehalten (`lockLand`), wo der Browser das erlaubt. Achtung: `screen` ist im Spiel eine eigene Variable für den aktuellen Bildschirm, für die Browser-Schnittstelle `window.screen` schreiben
 - Jede richtige Antwort löscht eine Flamme
