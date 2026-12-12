@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feuerwehr-Quiz</title>
+<meta name="claude:search" content="Ein Feuerwehr-Quiz für kleine Kinder mit vier Kategorien: Richtig oder falsch, Was braucht die Feuerwehr, Flammen zählen und Welpen-Fragen. Jede richtige Antwort löscht eine Flamme am Haus. Gezeichnet wie mit Buntstiften.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b2f2a;--paper:#fbf5e8;--red:#d9392b;--green:#4f9d5d;--blue:#4a86d8;--sun:#ffd45c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper) radial-gradient(circle at 12% 18%,#ffe2b8 0,transparent 34%),radial-gradient(circle at 90% 85%,#cfe7f5 0,transparent 36%),radial-gradient(circle at 85% 8%,#f9d0c7 0,transparent 26%);background-color:var(--paper);color:var(--ink);font-family:'Patrick Hand','Comic Sans MS','Chalkboard SE',cursive;overflow:auto}
+button{font:inherit;color:inherit;cursor:pointer;background:#fffdf7;border:3px solid var(--ink);border-radius:22px 26px 20px 28px/26px 20px 28px 22px;box-shadow:3px 4px 0 rgba(59,47,42,.25)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(59,47,42,.25)}
+button:focus-visible{outline:5px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0;text-align:center;font-weight:400}
+svg{display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="crayon" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.62" result="mask"/>
+    <feComposite in="wob" in2="mask" operator="in"/>
+  </filter>
+</svg>
+
+<style>
+.screen{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:2vmin 3vmin}
+.title{font-size:clamp(34px,10vmin,88px);line-height:1;color:var(--red)}
+.sub{font-size:clamp(20px,5vmin,40px)}
+.big{font-size:clamp(24px,6vmin,48px);padding:.25em 1.4em;background:var(--sun)}
+.hero{width:min(36vmin,300px)}
+</style>
+<section id="start" class="screen">
+  <h1 class="title">Emils Feuerwehr-Quiz</h1>
+  <div class="hero" data-art="puppy"></div>
+  <p class="sub">Für Emil, Julius und Marten</p>
+  <button class="big" id="go">Los geht's!</button>
+</section>
+
+<style>
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:3vmin;width:min(94vw,900px)}
+@media (orientation:landscape){.cats{grid-template-columns:repeat(4,1fr)}}
+.cat{display:flex;flex-direction:column;align-items:center;gap:1vmin;padding:2vmin;font-size:clamp(19px,4.4vmin,34px);line-height:1.05}
+.cat svg{width:min(26vmin,170px)}
+.done{background:#e3f3d9}
+</style>
+<section id="menu" class="screen" hidden>
+  <h2 class="title">Was spielen wir?</h2>
+  <div class="cats" id="cats"></div>
+</section>
+
+<style>
+#play{justify-content:flex-start;height:100%}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.bar button{font-size:clamp(16px,3.4vmin,26px);padding:.1em .7em;min-height:40px;white-space:nowrap}
+.turn{font-size:clamp(22px,5.5vmin,46px);color:var(--red);text-align:center;line-height:1}
+.tools{display:flex;gap:8px}
+.stage{flex:1;min-height:0;width:100%;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;gap:1vmin}
+.house{height:22vh;aspect-ratio:200/220}
+.house svg,.board .pic svg{width:100%;height:100%}
+.board{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:1.5vmin;width:100%;height:100%;min-height:0}
+.q{font-size:clamp(22px,5.6vmin,48px);line-height:1.08;max-width:22em}
+.pic{height:min(24vh,60vw);aspect-ratio:1}
+.pic.many{aspect-ratio:auto;width:100%;display:flex;justify-content:center;gap:1vmin;height:min(18vh,18vw)}
+.pic.many svg{width:auto}
+.answers{display:flex;justify-content:center;gap:3vmin;width:100%}
+.ans{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(20px,4.6vmin,36px);padding:1vmin 2vmin;min-width:26vmin;line-height:1}
+.ans svg{width:min(15vh,24vw);height:min(15vh,24vw)}
+.ans.num{font-size:clamp(34px,9vmin,72px)}
+.ans.no{opacity:.35;animation:shake .4s}
+.ans.yes{background:#cdeab9}
+.msg{font-size:clamp(19px,4.4vmin,34px);min-height:2.4em;display:flex;flex-wrap:wrap;gap:.6em;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.msg button{background:var(--sun);padding:.1em 1.2em}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .7s infinite alternate}
+.flame.out{animation:out .9s forwards}
+@keyframes flicker{to{transform:scale(1.08,.9) rotate(3deg)}}
+@keyframes out{to{transform:scale(0);opacity:0}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.splash{opacity:0}
+.splash.on{animation:splash 1s forwards}
+@keyframes splash{30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@media (orientation:landscape){
+  .stage{grid-template-rows:1fr;grid-template-columns:30% 1fr}
+  .house{height:auto;width:100%;max-height:74vh}
+  .pic{height:min(27vh,28vw)}
+  .ans{flex-direction:row;gap:1.5vmin}
+  .ans svg{width:min(15vh,12vw);height:min(15vh,12vw)}
+}
+</style>
+<section id="play" class="screen" hidden>
+  <div class="bar">
+    <button id="back">Zurück</button>
+    <div class="turn" id="turn"></div>
+    <div class="tools"><button id="read">Vorlesen</button><button id="sound">Ton an</button></div>
+  </div>
+  <div class="stage">
+    <div class="house" id="house"></div>
+    <div class="board">
+      <p class="q" id="q"></p>
+      <div class="pic" id="pic"></div>
+      <div class="answers" id="answers"></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="screen" hidden>
+  <h2 class="title">Alles gelöscht!</h2>
+  <div class="hero" data-art="puppy"></div>
+  <p class="sub">Toll gemacht, Emil, Julius und Marten!<br>Dafür gibt es einen Stempel in den Ausweis.</p>
+  <button class="big" id="again">Weiterspielen</button>
+</section>
+
+<script>
+const INK='#3b2f2a';
+const g=s=>`<g filter="url(#crayon)" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
+const svg=(s,vb='0 0 200 200')=>`<svg viewBox="${vb}" aria-hidden="true">${g(s)}</svg>`;
+const c=(x,y,r,f,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${extra}/>`;
+const p=(d,f='none',extra='')=>`<path d="${d}" fill="${f}" ${extra}/>`;
+const r=(x,y,w,h,f,rx=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const FLAME=p('M100 20C130 65 168 90 156 137C148 170 126 182 100 182C70 182 44 162 44 128C44 100 64 90 70 62C82 74 86 90 90 100C102 76 106 50 100 20Z','#f4842d')+p('M101 96C116 120 132 132 126 154C121 170 111 176 99 176C83 176 72 164 74 148C76 134 88 130 90 116C96 122 98 126 101 96Z','#ffd45c','stroke="none"');
+
+const ART={
+ puppy:()=>p('M58 130C40 150 38 190 52 205H148C162 190 160 150 142 130Z',INK)+p('M80 138C74 165 84 195 100 200C116 195 126 165 120 138Z','#fff')+r(52,188,36,22,'#c98445',11)+r(112,188,36,22,'#c98445',11)
+  +p('M52 66C20 70 14 126 34 138C50 146 62 116 66 90Z',INK)+p('M148 66C180 70 186 126 166 138C150 146 138 116 134 90Z',INK)+c(100,95,52,INK)
+  +p('M92 52C88 80 70 112 70 122C76 148 124 148 130 122C130 112 112 80 108 52Z','#fff')+c(68,116,13,'#c98445','stroke="none"')+c(132,116,13,'#c98445','stroke="none"')
+  +c(76,78,8,'#c98445','stroke="none"')+c(124,78,8,'#c98445','stroke="none"')+c(78,94,7,'#fff')+c(122,94,7,'#fff')+c(79,95,3,INK)+c(121,95,3,INK)
+  +p('M89 108Q100 101 111 108Q108 119 100 119Q92 119 89 108Z',INK)+p('M100 119V128M84 128Q100 140 116 128')+p('M92 134Q100 156 108 134Z','#e8798a')
+  +p('M56 60C54 4 146 4 144 60Z','#d7ee4e')+p('M44 60H156Q160 72 146 72H54Q40 72 44 60Z','#d7ee4e')+p('M91 16Q100 10 109 16V42H91Z','#e9e4da')+c(100,49,9,'#d9392b'),
+ truck:()=>p('M18 50H122M18 68H122M34 50V68M56 50V68M78 50V68M100 50V68')+r(14,74,112,70,'#d9392b',8)+p('M126 88H164L188 118V144H126Z','#d9392b')+p('M136 97H160L175 116H136Z','#bfe4f4')+r(140,72,22,16,'#4a86d8')+r(14,112,112,11,'#fff',2)+c(48,148,21,INK)+c(48,148,7,'#ddd')+c(154,148,21,INK)+c(154,148,7,'#ddd'),
+ helmet:()=>p('M40 122C34 30 166 30 160 122Z','#d9392b')+p('M22 122H178Q184 140 164 142H36Q16 140 22 122Z','#d9392b')+p('M86 54Q100 38 114 54V82H86Z','#ffd45c')+c(100,104,13,'#ffd45c'),
+ hat:()=>p('M100 34L152 168H48Z','#b77bd1')+p('M82 80L122 90M68 116L138 134M55 150L120 167','none','stroke="#ffd45c" stroke-width="11"')+c(100,30,15,'#ffd45c'),
+ hose:()=>c(72,128,42,'none','stroke-width="24"')+c(72,128,42,'none','stroke="#e2b866" stroke-width="15"')+p('M110 128C142 128 122 78 148 70','none','stroke-width="24"')+p('M110 128C142 128 122 78 148 70','none','stroke="#e2b866" stroke-width="15"')+p('M140 62L162 48L174 66L152 80Z','#d9392b')+p('M174 46L186 30M180 58L196 54M164 40L166 20','none','stroke="#4a86d8" stroke-width="8"'),
+ banana:()=>p('M38 68C40 140 108 182 176 122C130 138 82 118 68 60L52 54Z','#ffdd4a')+p('M38 68L44 44L60 46L68 60','#8a6a3a'),
+ ladder:()=>p('M62 16L48 186M138 16L152 186','none','stroke="#a9703b" stroke-width="14"')+p('M62 44H138M58 76H142M56 108H144M54 140H147M51 170H149','none','stroke="#a9703b" stroke-width="11"'),
+ teddy:()=>c(62,44,19,'#b9804a')+c(138,44,19,'#b9804a')+c(62,152,0,'none')+c(58,178,20,'#b9804a')+c(142,178,20,'#b9804a')+c(100,140,44,'#b9804a')+c(50,124,18,'#b9804a')+c(150,124,18,'#b9804a')+c(100,72,44,'#b9804a')+c(100,86,19,'#f0d3ac')+c(83,62,5,INK)+c(117,62,5,INK)+c(100,79,7,INK),
+ boots:()=>[14,108].map(x=>p(`M${x+10} 34H${x+54}V126Q${x+80} 130 ${x+80} 156V170H${x+10}Z`,'#4c4a52')+r(x+10,58,44,16,'#d7ee4e',2)+r(x+8,166,74,14,INK)).join(''),
+ ice:()=>p('M62 108H138L100 190Z','#dfa85c')+p('M76 122L118 152M124 122L84 152','none','stroke-width="3"')+c(100,92,38,'#f4a3b5')+c(100,50,30,'#a9dfc4'),
+ flame:()=>FLAME,
+ phone:()=>r(52,14,96,172,'#4a86d8',18)+r(64,36,72,112,'#fff',8)+`<text x="100" y="108" font-size="40" text-anchor="middle" fill="#d9392b" stroke="none" font-family="inherit" font-weight="700">112</text>`+c(100,167,9,'#fff'),
+ trunks:()=>p('M50 54H150L168 156H112L100 108L88 156H32Z','#4a86d8')+p('M48 74H153','none','stroke="#ffd45c" stroke-width="12"')+p('M100 80V108'),
+ bed:()=>r(18,56,18,126,'#a9703b')+r(168,96,16,86,'#a9703b')+r(34,110,136,42,'#fff')+r(40,88,44,26,'#fff4c9',12)+p('M80 108H170V152H80Z','#4a86d8'),
+ matches:()=>r(34,100,108,66,'#4a86d8')+r(46,114,84,38,'#ffd45c')+p('M62 84L164 40','none','stroke="#d9a866" stroke-width="12"')+c(166,39,14,'#d9392b'),
+ bike:()=>c(48,136,36,'none')+c(152,136,36,'none')+p('M48 136L82 82H138L104 136Z M82 82L104 136M152 136L134 62H154','none','stroke="#4f9d5d" stroke-width="9"')+p('M68 74H96','none','stroke-width="11"'),
+ police:()=>p('M58 140C54 46 146 46 142 140Z','#4a86d8')+r(40,138,120,30,'#777')+p('M80 122V98Q84 80 100 78','none','stroke="#fff"')+p('M30 100L8 94M42 60L24 42M100 42V18M158 60L176 42M170 100L192 94','none','stroke="#4a86d8" stroke-width="8"'),
+ heli:()=>p('M20 40H172','none','stroke-width="9"')+p('M96 40V70')+p('M120 92L184 86V104L122 124Z','#6fb873')+c(184,88,15,'none')+p('M34 110C34 62 140 62 140 112C140 158 34 158 34 110Z','#6fb873')+p('M42 108C46 82 72 78 82 80V108Z','#bfe4f4')+p('M62 148L54 170M112 148L122 170M36 172H144'),
+ digger:()=>r(24,146,126,34,INK,17)+c(48,163,8,'#ccc')+c(126,163,8,'#ccc')+r(40,86,78,62,'#f09a3e')+r(52,96,38,30,'#bfe4f4')+p('M112 112L150 56L176 104','none','stroke="#f09a3e" stroke-width="15"')+p('M160 100H194L184 130Q166 130 160 100Z','#777'),
+ who:()=>c(100,100,78,'#ffd45c')+p('M72 76C76 38 134 40 132 76C130 102 100 98 100 126','none','stroke-width="16"')+c(100,152,9,INK),
+ up:()=>p('M30 92H62V172H30Z','#4a86d8')+p('M62 94L92 58Q96 22 112 22Q132 28 118 80H160Q180 84 170 102Q182 116 166 126Q174 142 156 148Q160 168 140 168H92L62 158Z','#f6c79b'),
+ down:()=>`<g transform="rotate(180 100 100)">${ART.up().replace('#4a86d8','#d9392b')}</g>`
+};
+
+const TF=(q,pic,a,why)=>({q,pic,a,why});
+const SETS={
+ tf:{name:'Richtig oder falsch?',icon:'up',list:[
+  TF('Die Feuerwehr löscht Feuer mit Wasser.','hose',true,'Wasser marsch!'),
+  TF('Feuerwehrautos sind meistens rot.','truck',true,'Rot sieht man gut.'),
+  TF('Feuer ist ganz kalt.','flame',false,'Feuer ist sehr heiß. Nicht anfassen!'),
+  TF('Mit einer Banane kann man Feuer löschen.','banana',false,'Die Banane essen wir lieber.'),
+  TF('Die Feuerwehr ruft man mit der 112.','phone',true,'Eins, eins, zwei.'),
+  TF('Feuerwehrleute löschen in der Badehose.','trunks',false,'Sie tragen dicke Schutzkleidung.'),
+  TF('Wenn es brennt, versteckt man sich unter dem Bett.','bed',false,'Schnell raus und Erwachsene holen!'),
+  TF('Streichhölzer sind ein Spielzeug für Kinder.','matches',false,'Die sind nur für Erwachsene.')]},
+ need:{name:'Was braucht die Feuerwehr?',icon:'helmet',list:[
+  {q:'Womit löscht die Feuerwehr?',opts:[['hose','Schlauch'],['banana','Banane']]},
+  {q:'Was kommt auf den Kopf?',opts:[['helmet','Helm'],['hat','Partyhut']]},
+  {q:'Womit kommt man hoch hinauf?',opts:[['ladder','Leiter'],['teddy','Teddy']]},
+  {q:'Womit fährt die Feuerwehr zum Einsatz?',opts:[['truck','Feuerwehrauto'],['bike','Fahrrad']]},
+  {q:'Was zieht man an die Füße?',opts:[['boots','Stiefel'],['ice','Eis']]}]},
+ count:{name:'Flammen zählen',icon:'flame',list:[1,2,3,4,5].map(n=>({q:'Wie viele Flammen siehst du?',n}))},
+ pups:{name:'Welpen-Fragen',icon:'who',list:[
+  TF('Bei der PAW Patrol ist Marshall der Feuerwehrhund.','hose',true,'Marshall löscht Brände.'),
+  TF('Chase ist der Polizeihund.','police',true,'Chase passt gut auf.'),
+  TF('Skye kann fliegen.','heli',true,'Mit ihrem Hubschrauber.'),
+  TF('Rubble ist der Hund für die Baustelle.','digger',true,'Er buddelt und baggert gern.'),
+  TF('Ryder ist ein Hund.','who',false,'Ryder ist ein Junge.'),
+  TF('Chase ist eine Katze.','police',false,'Chase ist ein Hund.')]}
+};
+
+const KIDS=['Emil','Julius','Marten'];
+const $=id=>document.getElementById(id);
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+let turn=0,round=[],idx=0,cat='',soundOn=true,ac=null,solved=false,spoken='';
+const done=new Set();
+
+function show(id){['start','menu','play','end'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return soundOn?ac:null}
+function tone(f,at,len,type='triangle',vol=.22){const a=audio();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(a.destination);o.start(t);o.stop(t+len)}
+const siren=()=>[440,585,440,585].forEach((f,i)=>tone(f,i*.24,.26));
+function splash(){const a=audio();if(!a)return;const b=a.createBuffer(1,a.sampleRate*.6,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1500;v.gain.value=.35;s.connect(f).connect(v).connect(a.destination);s.start()}
+function speak(){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken);u.lang='de-DE';u.rate=.9;speechSynthesis.speak(u)}
+
+const WINDOWS=[[100,70],[58,122],[142,122],[52,176],[148,176]];
+function house(){
+ let s=p('M24 92H176V212H24Z','#f6e3bd')+p('M10 96L100 18L190 96Z','#c4553f')+r(84,162,32,50,'#a9703b')+c(108,188,3,INK);
+ WINDOWS.forEach(([x,y],i)=>{s+=r(x-19,y-18,38,36,'#bfe4f4',4)});
+ let f='';
+ WINDOWS.forEach(([x,y],i)=>{f+=`<g transform="translate(${x-25} ${y-36}) scale(.27)"><g id="f${i}" class="flame">${g(FLAME)}</g></g><g transform="translate(${x} ${y-8})"><g id="s${i}" class="splash">${[[-18,0],[0,-10],[18,0],[-8,14],[10,13]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#4a86d8" stroke="${INK}" stroke-width="2"/>`).join('')}</g></g>`});
+ $('house').innerHTML=`<svg viewBox="0 0 200 220" role="img" aria-label="Brennendes Haus">${g(s)}${f}</svg>`;
+}
+
+function menu(){
+ $('cats').innerHTML=Object.entries(SETS).map(([k,v])=>`<button class="cat ${done.has(k)?'done':''}" data-k="${k}">${svg(ART[v.icon]())}<span>${v.name}</span></button>`).join('');
+ show('menu');
+}
+function start(k){cat=k;round=shuffle(SETS[k].list).slice(0,5);idx=0;house();show('play');ask()}
+
+function ask(){
+ const it=round[idx],kid=KIDS[turn%KIDS.length];solved=false;
+ $('turn').textContent=kid+' ist dran!';
+ $('q').textContent=it.q;spoken=kid+'! '+it.q;
+ $('msg').innerHTML='';
+ const pic=$('pic'),box=$('answers');pic.className='pic';pic.hidden=false;box.innerHTML='';
+ let opts;
+ if(it.opts){pic.hidden=true;opts=shuffle(it.opts.map(([a,label],i)=>({art:a,label,ok:i===0})))}
+ else if(it.n){pic.className='pic many';pic.innerHTML=Array(it.n).fill(svg(FLAME,'30 10 140 180')).join('');
+  const set=new Set([it.n]);while(set.size<3)set.add(1+Math.floor(Math.random()*5));
+  opts=[...set].sort().map(n=>({label:n,sub:'●'.repeat(n),ok:n===it.n}))}
+ else{pic.innerHTML=svg(ART[it.pic](),it.pic==='puppy'?'0 0 200 220':'0 0 200 200');opts=[{art:'up',label:'Richtig',ok:it.a===true},{art:'down',label:'Falsch',ok:it.a===false}]}
+ opts.forEach(o=>{
+  const b=document.createElement('button');b.className='ans'+(o.sub?' num':'');
+  if(it.opts)b.style.minWidth='34vmin';
+  b.innerHTML=(o.art?svg(ART[o.art]()):'')+`<span>${o.label}</span>`+(o.sub?`<span style="font-size:.4em;letter-spacing:.1em">${o.sub}</span>`:'');
+  if(it.opts)b.querySelector('svg').style.cssText='width:min(24vh,28vw);height:min(24vh,28vw)';
+  b.onclick=()=>answer(b,o.ok,kid,it);box.appendChild(b);
+ });
+}
+
+function answer(b,ok,kid,it){
+ if(solved||b.classList.contains('no'))return;
+ if(!ok){b.classList.add('no');tone(220,0,.3,'sine');$('msg').textContent='Fast! Probier es nochmal.';return}
+ solved=true;b.classList.add('yes');splash();setTimeout(siren,350);
+ $('f'+idx).classList.add('out');$('s'+idx).classList.add('on');
+ $('msg').innerHTML=`<span>Genau, ${kid}! ${it.why||''}</span>`;
+ const n=document.createElement('button');n.textContent=idx===round.length-1?'Geschafft!':'Weiter';
+ n.onclick=()=>{turn++;idx++;if(idx<round.length)ask();else{done.add(cat);show('end');siren()}};
+ $('msg').appendChild(n);
+}
+
+document.querySelectorAll('[data-art]').forEach(e=>e.innerHTML=svg(ART[e.dataset.art](),'0 0 200 220'));
+$('go').onclick=()=>{audio();siren();menu()};
+$('again').onclick=menu;
+$('back').onclick=menu;
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.k)};
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'Ton an':'Ton aus'};
+if('speechSynthesis' in window)$('read').onclick=speak;else $('read').hidden=true;
+</script>
+</body>
+</html>
