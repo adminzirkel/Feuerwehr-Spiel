@@ -88,14 +88,14 @@ svg{display:block}
 .cat svg{width:min(24vmin,160px)}
 @media (orientation:portrait){.cat svg{width:min(20vmin,150px)}}
 .done{background:#e3f3d9}
-.team{display:flex;justify-content:center;gap:2.5vmin;flex-wrap:wrap}
+.team,.menuFoot{display:flex;justify-content:center;gap:2.5vmin;flex-wrap:wrap}
 .kid{display:flex;align-items:center;gap:.35em;padding:.1em .8em .1em .25em;font-size:clamp(18px,4.2vmin,32px)}
 .kid svg,.tb svg{width:clamp(40px,11vmin,84px);height:clamp(40px,11vmin,84px)}
 </style>
 <section id="menu" class="screen" hidden>
   <h2 class="title menuT" id="menuT"></h2>
   <div class="cats" id="cats"></div>
-  <div class="team" id="team"></div>
+  <div class="menuFoot"><div class="team" id="team"></div><button class="kid" id="pauseBtn"><span id="pauseIcon"></span><span>Pause</span></button></div>
 </section>
 
 <style>
@@ -173,6 +173,35 @@ svg{display:block}
   <div class="hero" data-art="puppy"></div>
   <p class="sub">Toll gemacht, Emil, Julius und Marten!<br>Dafür gibt es einen Stempel in den Ausweis.</p>
   <button class="big" id="again">Weiterspielen</button>
+</section>
+
+<style>
+.pauseBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;width:100%}
+.pauseInfo{display:flex;flex-direction:column;align-items:center;gap:2vmin;max-width:34em}
+.pauseRow{display:flex;align-items:flex-end;justify-content:center;gap:2vmin}
+.cake{width:min(34vmin,300px)}
+.pauseRow .hero{width:min(26vmin,230px)}
+@media (orientation:landscape){
+  .pauseBox{flex-direction:row;gap:4vw}
+  .cake{width:min(52vh,28vw,330px)}
+  .pauseRow .hero{width:min(42vh,22vw,260px)}
+}
+.progress{display:flex;gap:1.6vmin;justify-content:center;flex-wrap:wrap}
+.step{position:relative;width:clamp(38px,10vmin,72px);aspect-ratio:1;border:3px solid var(--ink);border-radius:50%;background:#fffdf7;padding:.5vmin;opacity:.4}
+.step svg{width:100%;height:100%}
+.step.ok{background:#cdeab9;opacity:1}
+.step .tick{position:absolute;right:-8%;bottom:-8%;width:45%;height:45%}
+</style>
+<section id="pause" class="screen" hidden>
+  <div class="pauseBox">
+    <div class="pauseRow"><div class="cake" id="cake"></div><div class="hero" data-art="puppy"></div></div>
+    <div class="pauseInfo">
+      <h2 class="title">Pause!</h2>
+      <p class="sub" id="pauseT"></p>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <button class="big" id="resume">Weiter geht's!</button>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -381,7 +410,7 @@ let chooser=0,first=0,round=[],idx=0,cat='',solved=false,spoken=''; // chooser s
 const kidIdx=()=>(first+idx)%KIDS.length;
 const done=new Set();
 
-function show(id){['start','who','menu','play','end','final'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);awake()}
+function show(id){['start','who','menu','play','end','pause','final'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);awake()}
 
 // Bildschirm nicht ausgehen lassen, solange das Quiz offen ist
 let lock=null;
@@ -453,6 +482,8 @@ const SND={
   let t=.15;const bass=[];
   mel.forEach(([n,d,b])=>{const f=N[n];osc(a,{f,at:t,len:Math.max(d*B*1.7,.6),vol:.22,atk:.005,to});osc(a,{f:f*2,at:t,len:.45,vol:.05,atk:.003,to});osc(a,{f:f*3,at:t,len:.2,vol:.025,atk:.003,to});if(b)bass.push([b,t]);t+=d*B});
   bass.forEach(([f,at],i)=>{const len=(bass[i+1]?bass[i+1][1]:at+3*B)-at;osc(a,{type:'triangle',f,at,len,vol:.16,atk:.02,to});osc(a,{type:'triangle',f:f*2,at,len,vol:.06,atk:.02,to})})},
+ // Pausengong: ding, dang, dong
+ gong(){const a=audio();if(!a)return;[784,659,523].forEach((f,i)=>{osc(a,{f,at:i*.5,len:1.8,vol:.2,atk:.005});osc(a,{f:f*2,at:i*.5,len:.6,vol:.05,atk:.003});osc(a,{f:f*3.01,at:i*.5,len:.3,vol:.02,atk:.003})})},
  applause(){const a=audio();if(!a)return;for(let i=0;i<70;i++)hiss(a,{at:.6+2*Math.random()**1.5,len:.05+Math.random()*.03,vol:.2+Math.random()*.25,f:900+Math.random()*1400,q:1.2,atk:.002})}
 };
 const REWARDS=['siren','bell','siren','chime'];
@@ -499,6 +530,28 @@ function renderWho(){
  const n=$('whoNext');n.style.visibility=ready?'visible':'hidden';n.textContent=whoOnly||wk===KIDS.length-1?'Fertig!':'Weiter';
 }
 const team=(tag='button')=>KIDS.map((k,i)=>`<${tag} class="kid" data-i="${i}">${look(LOOK[i])}<span>${k}</span></${tag}>`).join('');
+
+// Pause: automatisch nach PAUSE_AFTER Runden (einmal), oder jederzeit über den Knopf im Menü
+const PAUSE_AFTER=3;
+let paused=false;
+const pauseDue=()=>!paused&&done.size===PAUSE_AFTER&&done.size<Object.keys(SETS).length;
+const CANDLES=[[58,'#d9392b'],[86,'#4a86d8'],[114,'#ffd45c'],[142,'#4f9d5d']]; // 4 Kerzen für den 4. Geburtstag
+function cakeSvg(anim){
+ const s=p('M14 172H186Q180 188 160 188H40Q20 188 14 172Z','#e9e4da')+r(30,110,140,64,'#f6c79b',10)
+  +p('M30 120Q30 108 42 108H158Q170 108 170 120V128Q160 140 150 128Q140 142 128 128Q116 142 104 128Q92 142 80 128Q68 142 56 128Q44 140 30 128Z','#f4a3b5')
+  +[[50,154,'#4a86d8'],[78,162,'#ffd45c'],[104,152,'#4f9d5d'],[128,164,'#d9392b'],[152,152,'#b77bd1']].map(([x,y,f])=>c(x,y,4,f,'stroke="none"')).join('')
+  +CANDLES.map(([x,col])=>p(`M${x} 76V68`,'none','stroke-width="3"')+r(x-6,76,12,34,col,3)).join('');
+ const fl=CANDLES.map(([x])=>`<g transform="translate(${x-16} ${(68-182*.16).toFixed(1)}) scale(.16)"><g class="${anim?'flame':''}">${g(FLAME)}</g></g>`).join('');
+ return `<svg viewBox="0 0 200 200" aria-hidden="true">${g(s)}${fl}</svg>`;
+}
+function pause(){
+ paused=true;stopSong();
+ const n=done.size,all=Object.keys(SETS).length;
+ $('pauseT').textContent=n?`Zeit für Kuchen! ${n} von ${all} Häusern ${n===1?'ist':'sind'} schon gelöscht.`:'Zeit für Kuchen!';
+ const tick='<svg class="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#4f9d5d" stroke="#3b2f2a" stroke-width="1.5"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ $('progress').innerHTML=Object.entries(SETS).map(([k,v])=>`<span class="step ${done.has(k)?'ok':''}">${svg(ART[v.icon]())}${done.has(k)?tick:''}</span>`).join('');
+ show('pause');SND.gong();
+}
 
 function finale(){
  $('finTeam').innerHTML=team('div');
@@ -560,7 +613,7 @@ function answer(b,ok,kid,it){
  $('f'+idx).classList.add('out');$('s'+idx).classList.add('on');
  $('msg').innerHTML='';const t=document.createElement('span');t.textContent=`${it.move?'Super':'Genau'}, ${kid}! ${it.why||''}`;$('msg').appendChild(t);
  const n=document.createElement('button');n.textContent=idx===round.length-1?'Geschafft!':'Weiter';
- n.onclick=()=>{idx++;if(idx<round.length){SND.pop();ask()}else{done.add(cat);chooser=(chooser+1)%KIDS.length;if(done.size===Object.keys(SETS).length)finale();else{show('end');SND.fanfare();SND.applause()}}};
+ n.onclick=()=>{idx++;if(idx<round.length){SND.pop();ask()}else{done.add(cat);chooser=(chooser+1)%KIDS.length;if(done.size===Object.keys(SETS).length)finale();else{$('again').textContent=pauseDue()?'Zur Pause':'Weiterspielen';show('end');SND.fanfare();SND.applause()}}};
  $('msg').appendChild(n);
 }
 
@@ -571,8 +624,11 @@ $('cols').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){cur.
 $('whoNext').onclick=()=>{LOOK[wk]={...cur};SND.chime();if(!whoOnly&&wk<KIDS.length-1)who(wk+1);else menu()};
 $('team').onclick=e=>{const b=e.target.closest('button');if(b){SND.pop();who(+b.dataset.i,true)}};
 $('song').onclick=()=>SND.birthday();
-$('restart').onclick=()=>{done.clear();SND.pop();menu()};
-$('again').onclick=()=>{SND.pop();menu()};
+$('restart').onclick=()=>{done.clear();paused=false;SND.pop();menu()};
+$('again').onclick=()=>{SND.pop();pauseDue()?pause():menu()};
+$('pauseBtn').onclick=pause;
+$('resume').onclick=()=>{SND.siren();menu()};
+$('cake').innerHTML=cakeSvg(true);$('pauseIcon').innerHTML=cakeSvg(false);
 // "Zurück" muss man kurz gedrückt halten, damit ein Versehen nicht die Runde beendet
 {const bk=$('back');let ht=null;
  const stop=()=>{clearTimeout(ht);ht=null;bk.classList.remove('hold')};
@@ -586,8 +642,8 @@ soundBtn();
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;$('read').onclick=speak}else $('read').hidden=true;
 
 // Spielstand behalten, wenn die Seite neu geladen wird (claude.ai)
-window.claude?.hot?.snapshot?.(()=>({chooser,done:[...done],look:LOOK}));
-const boot=d=>{chooser=(d?.chooser||0)%KIDS.length;(d?.done||[]).forEach(k=>SETS[k]&&done.add(k));(d?.look||[]).forEach((l,i)=>{if(i<KIDS.length&&l&&SYMS[l.sym])LOOK[i]={sym:l.sym,col:l.col}})};
+window.claude?.hot?.snapshot?.(()=>({chooser,paused,done:[...done],look:LOOK}));
+const boot=d=>{chooser=(d?.chooser||0)%KIDS.length;paused=!!d?.paused;(d?.done||[]).forEach(k=>SETS[k]&&done.add(k));(d?.look||[]).forEach((l,i)=>{if(i<KIDS.length&&l&&SYMS[l.sym])LOOK[i]={sym:l.sym,col:l.col}})};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
 </body>

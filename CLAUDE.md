@@ -14,7 +14,7 @@ Antworte auf Deutsch. Frag zuerst, was geändert werden soll, falls unten nichts
 Alles steckt in `index.html` (HTML, CSS, JavaScript, SVG). Kein Build, keine Pakete.
 Zum Starten die Datei im Browser öffnen.
 
-- Bildschirme: `start`, `who` (Bild und Farbe aussuchen), `menu`, `play`, `end`, `final`
+- Bildschirme: `start`, `who` (Bild und Farbe aussuchen), `menu`, `play`, `end`, `pause`, `final`
 - `KIDS`: Namen. Reihum sucht ein Kind die Kategorie aus (`chooser`, Menütitel "Emil sucht aus!") und ist in der Runde zuerst dran, danach abwechselnd
 - `LOOK`: was sich jedes Kind nach "Los geht's" aussucht, ein Bild aus `SYMS` und eine Farbe aus `COLORS` (8 Farben)
   - `SYMS`: 8 Feuerwehr-Bilder, in der Wunschfarbe gemalt: Feuerwehrauto, Löschhubschrauber, Löschboot, Dino (Helm und Schlauch), Katze (Helm), Elefant (Helm, spritzt mit dem Rüssel), Bär (Helm), Roboter (Helm und Schlauch)
@@ -31,6 +31,9 @@ Zum Starten die Datei im Browser öffnen.
 - Pro Runde 6 zufällige Fragen, so viele wie das Haus Fenster hat (`WINDOWS`). Bei 3 Kindern ist so jedes genau zweimal dran. Jede Kategorie braucht mindestens 6 Einträge.
 - "Zurück" muss man kurz gedrückt halten (0,9 s), sonst erscheint "Gedrückt halten". Eine abgebrochene Runde zählt nicht, dasselbe Kind sucht nochmal aus
 - Finale (`final`), wenn alle fünf Kategorien geschafft sind: Konfetti, Fanfare, Applaus, danach "Zum Geburtstag viel Glück" als Spieluhr (Melodie ist gemeinfrei). Knöpfe "Lied nochmal" und "Nochmal spielen" (setzt die erledigten Kategorien zurück)
+- Pause (`pause`): Geburtstagskuchen mit 4 flackernden Kerzen (`CANDLES`, Emils Alter, fest eingetragen) neben dem Dalmatiner, Text "Zeit für Kuchen! 3 von 5 Häusern sind schon gelöscht.", dazu die Kategorien mit Häkchen. Pausengong beim Öffnen, Tatütata bei "Weiter geht's!"
+  - Kommt einmal automatisch nach `PAUSE_AFTER` = 3 Runden: auf dem Endbildschirm heißt der Knopf dann "Zur Pause"
+  - Jederzeit über den Knopf "Pause" im Menü (neben den Kindern). Danach kommt keine automatische Pause mehr. "Nochmal spielen" im Finale setzt das zurück
 - Der Bildschirm bleibt an (Wake Lock), damit die Spiegelung zum Fernseher nicht abbricht
 - Jede richtige Antwort löscht eine Flamme
 - `ART`: alle Zeichnungen als SVG, der Filter `#crayon` erzeugt den Buntstift-Look
@@ -51,7 +54,7 @@ Zum Starten die Datei im Browser öffnen.
 - Ohne Scrollen nutzbar, vor allem im Querformat
 
 ## Getestet
-In Chromium bei 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, keine Skriptfehler, kein Scrollen.
+In Chromium bei 844×340, 390×700 und 1280×720: Bilder und Farben ausgesucht, alle fünf Kategorien bis zum Finale durchgespielt (je Runde jedes Kind zweimal, Aussucher fängt an), "Zurück" kurz und lang gedrückt, Pause nach Runde 3 und über den Menüknopf, keine Skriptfehler, kein Scrollen.
 Alle Töne offline gerendert: kein Übersteuern, Lautstärken aufeinander abgestimmt.
 Nicht getestet: echtes Handy, Fernseher, wie die Töne wirklich klingen, Vorlesen.
 
