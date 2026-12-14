@@ -51,8 +51,9 @@ Zum Starten die Datei im Browser öffnen.
 - Jede richtige Antwort löscht eine Flamme
 - `ART`: alle Zeichnungen als SVG, der Filter `#crayon` erzeugt den Buntstift-Look
   - `ART.puppy` ist ein eigener Dalmatiner mit rotem Feuerwehrhelm, braunen Augen und blauem Halstuch (bewusst keine PawPatrol-Figur)
-- Ton über Web Audio (`SND`), alles synthetisch, keine Audiodateien:
-  - richtig: Wasserstrahl mit Tropfen und Zischen, danach abwechselnd Martinshorn, Feuerglocke, Martinshorn, Glitzer-Töne (`REWARDS`)
+- Ton über Web Audio (`SND`), alles synthetisch, keine Audiodateien. Echte Aufnahmen (Wikimedia Commons, Sammlung Beeld en Geluid, CC BY-SA) lagen zur Auswahl auf einer Probeseite, eingebaut ist noch keine. Ein Spiel "Geräusche raten" ist bewusst nicht gewünscht:
+  - richtig: fröhliches "Ta-da-diiing" (`yay`: drei Xylophon-Töne aufwärts, dann ein heller Dur-Akkord), danach abwechselnd Martinshorn und Feuerglocke (`REWARDS`). Kein Wassergeräusch mehr, das war als Ton schwer zu erkennen
+  - Welcher Weg: Kommt das Feuerwehrauto an, klingen Glitzer-Töne
   - falsch: freundliches "Boing" (kein Fehlerton)
   - Rundenende: Fanfare und Applaus, Start: Martinshorn, Knöpfe: kurzes "Plopp"
   - Kompressor am Ausgang, damit nichts übersteuert. Auf dem iPhone `navigator.audioSession.type='playback'`, damit der Ton auch bei Stummschalter läuft

@@ -549,7 +549,7 @@ function drive(d){
  const sv=$('pic').querySelector('svg');if(!sv)return;
  sv.insertAdjacentHTML('beforeend',`<g>${g(`<g transform="translate(-33 -40) scale(.33)">${ART.truck()}</g>`)}<animateMotion dur="3.4s" begin="indefinite" fill="freeze" rotate="auto" path="${d}"/></g>`);
  const an=sv.querySelector('animateMotion');try{an.beginElement()}catch(e){}
- setTimeout(()=>{sv.querySelectorAll('.dfire .flame').forEach(f=>f.classList.add('out'));SND.splash()},3400);
+ setTimeout(()=>{sv.querySelectorAll('.dfire .flame').forEach(f=>f.classList.add('out'));SND.chime()},3400);
 }
 
 // Fehlerbild: Feuerwehrauto mit Umgebung. Im zweiten Bild fehlen 6 Teile oder haben eine andere Farbe
@@ -714,11 +714,12 @@ const SND={
  pop(){const a=audio();if(a)osc(a,{f:660,f2:330,len:.09,vol:.35})},
  // freundliches "Boing" statt Fehlerton
  boing(){const a=audio();if(!a)return;const o=osc(a,{f:170,f2:340,len:.5,vol:.4,atk:.005}),l=a.createOscillator(),d=a.createGain();l.frequency.value=13;d.gain.value=25;l.connect(d);d.connect(o.frequency);l.start();l.stop(a.currentTime+.6)},
- // Wasserstrahl, Tropfen und Zischen, wenn die Flamme ausgeht
- splash(){const a=audio();if(!a)return;
-  hiss(a,{len:.75,vol:1,f:2600,f2:500,q:.7,atk:.03});
-  for(let i=0;i<6;i++){const f=700+Math.random()*700;osc(a,{f,f2:f*1.8,at:.08+Math.random()*.55,len:.07,vol:.2})}
-  hiss(a,{at:.3,len:1,vol:.22,type:'highpass',f:3500,q:.5,atk:.15})},
+ // fröhliches "Ta-da-diiing" bei einer richtigen Antwort: drei Xylophon-Töne aufwärts, dann ein heller Dur-Akkord
+ yay(){const a=audio();if(!a)return;
+  const mallet=(f,at,len,vol)=>{osc(a,{f,at,len,vol,atk:.003});osc(a,{f:f*4,at,len:len*.18,vol:vol*.3,atk:.002});osc(a,{type:'triangle',f:f*2,at,len:len*.45,vol:vol*.15,atk:.003})};
+  [[523,0],[659,.075],[784,.15]].forEach(([f,at])=>mallet(f,at,.3,.28));
+  [1047,1319,1568].forEach(f=>mallet(f,.24,1.1,.12));mallet(523,.24,1.1,.12);
+  [[2093,.34],[2637,.42]].forEach(([f,at])=>osc(a,{f,at,len:.35,vol:.04,atk:.003}))},
  siren(){const a=audio();if(a)[440,587,440,587].forEach((f,i)=>horn(a,f,.05+i*.45,.44))},
  // Feuerglocke: bimm, bimm, bimm
  bell(){const a=audio();if(!a)return;[0,.22,.44].forEach(at=>{[[1,.2,1.2],[2.76,.09,.6],[5.4,.05,.3],[8.9,.025,.15]].forEach(([m,vol,len])=>osc(a,{f:620*m,at,len,vol,atk:.002}));hiss(a,{at,len:.03,vol:.12,type:'highpass',f:4000,atk:.001})})},
@@ -737,7 +738,7 @@ const SND={
  gong(){const a=audio();if(!a)return;[784,659,523].forEach((f,i)=>{osc(a,{f,at:i*.5,len:1.8,vol:.2,atk:.005});osc(a,{f:f*2,at:i*.5,len:.6,vol:.05,atk:.003});osc(a,{f:f*3.01,at:i*.5,len:.3,vol:.02,atk:.003})})},
  applause(){const a=audio();if(!a)return;for(let i=0;i<70;i++)hiss(a,{at:.6+2*Math.random()**1.5,len:.05+Math.random()*.03,vol:.2+Math.random()*.25,f:900+Math.random()*1400,q:1.2,atk:.002})}
 };
-const REWARDS=['siren','bell','siren','chime'];
+const REWARDS=['siren','bell'];
 let song=null;
 function stopSong(){if(song&&ac){song.gain.setTargetAtTime(0,ac.currentTime,.05);song=null}}
 
@@ -816,7 +817,7 @@ function pause(){
 function finishRound(){done.add(cat);chooser=(chooser+1)%KIDS.length;if(done.size===Object.keys(SETS).length)finale();else roundEnd()}
 // "Runde beenden": restliche Flammen gehen auf einmal aus, das Haus zählt als gelöscht
 function endEarly(){
- if(screen!=='play')return;solved=true;SND.splash();
+ if(screen!=='play')return;solved=true;SND.yay();
  for(let i=0;i<WINDOWS.length;i++){const f=$('f'+i);if(!f.classList.contains('out')){f.classList.add('out');$('s'+i).classList.add('on')}}
  $('msg').textContent='Alle Flammen sind aus!';setTimeout(()=>{if(screen==='play')finishRound()},1100);
 }
@@ -898,13 +899,13 @@ function answer(b,ok,kid,it){
  if(inPic){$('pic').querySelectorAll(`.hit[data-m="${b.dataset.m}"]`).forEach(x=>{x.classList.add('found');x.dataset.hit='x'});if(it.wim)scene.found.add(it.wim);if(it.maze)drive(it.road)}
  else b.classList.add('yes');
  if(it.diff){ // Fehlerbild: gleich weitersuchen, jede Entdeckung löscht eine Flamme
-  scene.found.add(b.dataset.m);SND.splash();setTimeout(()=>SND[REWARDS[rw++%REWARDS.length]](),550);
+  scene.found.add(b.dataset.m);SND.yay();setTimeout(()=>SND[REWARDS[rw++%REWARDS.length]](),800);
   $('f'+idx).classList.add('out');$('s'+idx).classList.add('on');idx++;
   $('msg').innerHTML='';const t=document.createElement('span');
   if(idx<round.length){t.textContent=`Gefunden! ${fbWhy(b.dataset.m)} Noch ${round.length-idx}.`;$('msg').appendChild(t);solved=false;return}
   t.textContent=`Super, ihr drei! ${fbWhy(b.dataset.m)} Alle Unterschiede gefunden!`;$('msg').appendChild(t);
   const n=document.createElement('button');n.textContent='Geschafft!';n.onclick=finishRound;$('msg').appendChild(n);return}
- SND.splash();setTimeout(()=>SND[REWARDS[rw++%REWARDS.length]](),550);
+ SND.yay();setTimeout(()=>SND[REWARDS[rw++%REWARDS.length]](),800);
  $('f'+idx).classList.add('out');$('s'+idx).classList.add('on');
  $('msg').innerHTML='';const t=document.createElement('span');t.textContent=team?`Super, ihr drei! ${it.why||''}`:`${it.move?'Super':'Genau'}, ${kid}! ${it.why||''}`;$('msg').appendChild(t);
  const n=document.createElement('button');n.textContent=idx===round.length-1?'Geschafft!':'Weiter';
